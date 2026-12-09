@@ -1,56 +1,77 @@
-# Welcome to your Expo app 👋
+# Journal de rêves
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Application mobile (Expo / React Native) pour noter ses rêves : récit, date, type, tonalité, clarté, personnages et tags. Les données restent sur le téléphone, sans serveur.
 
-## Get started
+Projet individuel évalué — cours « Développement Environnement Mobile », EPSI Bordeaux B2 (2026/2027).
 
-1. Install dependencies
+> **Avancement** : voir la section [État d'avancement](#état-davancement). Ce README est mis à jour à chaque étape fonctionnelle du projet.
 
-   ```bash
-   npm install
-   ```
+## 1. Lancement
 
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+**Prérequis** : Node.js (LTS), npm, l'application **Expo Go** sur un téléphone (iOS ou Android) sur le même réseau que l'ordinateur.
 
 ```bash
-npm run reset-project
+npm install        # installe les dépendances
+npx expo start     # lance le serveur de développement
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+Scanner le QR code avec Expo Go (Android) ou l'appareil photo (iOS). Aucun development build n'est nécessaire : toutes les bibliothèques fonctionnent dans Expo Go.
 
-### Other setup steps
+Vérifications de qualité :
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+```bash
+npx tsc --noEmit   # types
+npx expo lint      # lint
+```
 
-## Learn more
+## 2. Structure et architecture
 
-To learn more about developing your project with Expo, look at the following resources:
+```
+src/
+├── app/                      # Routes (Expo Router : un fichier = un écran)
+│   ├── _layout.tsx           # Layout racine
+│   └── (tabs)/
+│       ├── _layout.tsx       # Onglets natifs
+│       ├── index.tsx         # Onglet « Nouveau rêve »
+│       └── journal.tsx       # Onglet « Journal » (liste)
+├── components/               # Composants réutilisables
+│   ├── DreamForm.tsx         # Formulaire de rêve
+│   ├── DreamList.tsx         # Liste (FlatList, pull-to-refresh)
+│   ├── DateField.tsx / .web.tsx  # Sélecteur de date (natif / web)
+│   └── Screen.tsx            # Conteneur d'écran
+├── storage/dream-storage.ts  # Stockage kv-store (ancien, à remplacer par SQLite)
+├── types/dream.ts            # Modèle de données (Dream, DreamInput…)
+├── lib/text.ts               # Utilitaires texte et dates
+├── constants/theme.ts        # Couleurs clair / sombre
+└── hooks/                    # Thème (use-theme, use-color-scheme)
+```
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+**Architecture cible** (en cours de mise en place) : `src/data/database.ts` (schéma et migrations SQLite) et `src/data/dream-repository.ts` (toutes les requêtes SQL). Les écrans n'appellent que des fonctions du repository et n'écrivent jamais de SQL.
 
-## Join the community
+**Schéma de la base** (cible) : trois tables — `dreams` (un rêve par ligne), `tags` (un tag par ligne, libellé normalisé unique) et `dream_tags` (liaison many-to-many, suppression en cascade). *Schéma détaillé à ajouter une fois `database.ts` intégré.*
 
-Join our community of developers creating universal apps.
+## 3. Choix de conception et fonctionnalités
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+- **Expo Router** et onglets natifs pour la navigation.
+- **Tags normalisés** : « Vol », « VOL » et « #vol » désignent le même tag.
+- **Thème clair et sombre** suivant le réglage du téléphone.
+- **Composants réutilisés** : un même `DreamForm` pour créer et (à venir) modifier un rêve.
+- **Choix SQLite** (en cours) : contraintes garanties par la base, migrations par `PRAGMA user_version`, requêtes paramétrées, transactions pour les écritures multi-tables.
+
+### État d'avancement
+
+| Fonctionnalité | Statut |
+|---|---|
+| Saisie d'un rêve (formulaire) et liste dans le Journal | ✅ Fait (stockage kv-store) |
+| Stockage dans une base SQLite | ⏳ À faire |
+| Modification et suppression d'un rêve | ⏳ À faire |
+| Recherche et filtres (type, tonalité, tag) | ⏳ À faire |
+| Bonus | ⏳ À choisir |
+
+### Difficultés rencontrées
+
+*À compléter au fil du projet.*
+
+## 4. Captures d'écran
+
+Les captures sont dans `docs/captures/` (formulaire, Journal, filtres, modification, suppression, bonus, modes clair et sombre). *À ajouter au fur et à mesure.*

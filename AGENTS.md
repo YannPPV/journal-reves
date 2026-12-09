@@ -1,41 +1,86 @@
-This is an Expo/React Native mobile application. Prioritize mobile-first patterns, performance, and cross-platform compatibility.
+# AGENTS.md — Instructions pour les agents (Claude Code)
 
-## Expo has changed — do not trust your training data
+Ceci est une application mobile Expo / React Native. Privilégie les approches mobile-first, la performance et la compatibilité multiplateforme.
 
-Expo ships breaking changes every SDK release. APIs you remember are likely renamed, moved, or removed. Before writing any code that touches an Expo, EAS, or React Native API:
+## Expo a changé — ne te fie pas à tes connaissances d'entraînement
 
-1. Read the major version of the `expo` package in `package.json`.
-2. Fetch the matching versioned docs: `https://docs.expo.dev/versions/v<major>.0.0/`
-3. For anything else, fetch https://docs.expo.dev/llms.txt — an index of all Expo docs with corrections to common LLM misconceptions. Follow its links to the specific page you need; never answer from memory.
+Expo publie des changements cassants à chaque version du SDK. Les API dont tu te souviens ont probablement été renommées, déplacées ou supprimées. Avant d'écrire du code qui touche une API Expo, EAS ou React Native :
 
-## Commands
+1. Lis la version majeure du paquet `expo` dans `package.json`.
+2. Consulte la documentation versionnée correspondante : `https://docs.expo.dev/versions/v<major>.0.0/`
+3. Pour le reste, consulte https://docs.expo.dev/llms.txt — un index de toute la documentation Expo, avec des corrections des erreurs fréquentes des LLM. Suis ses liens vers la page voulue ; ne réponds jamais de mémoire.
 
-Use `bunx` instead of `npx` if the project uses bun (`bun.lock` present).
+## Commandes
+
+Utilise `bunx` à la place de `npx` si le projet utilise bun (présence de `bun.lock`).
 
 ```bash
-npx expo install <package>  # ALWAYS use instead of npm/yarn/pnpm/bun add — resolves SDK-compatible versions
-npx expo start              # start the dev server
+npx expo install <paquet>   # TOUJOURS à la place de npm/yarn/pnpm/bun add — résout les versions compatibles avec le SDK
+npx expo start              # lance le serveur de développement
 npx expo lint               # lint
-npx tsc --noEmit            # typecheck
-npx expo-doctor             # diagnose dependency and config issues
-npx expo install --fix      # fix incompatible package versions
+npx tsc --noEmit            # vérification des types
+npx expo-doctor             # diagnostic des dépendances et de la configuration
+npx expo install --fix      # corrige les versions de paquets incompatibles
 ```
 
-Run lint and typecheck before declaring any task done.
+Lance le lint et la vérification des types avant de déclarer une tâche terminée.
 
-## Navigation & Routing
+## Navigation et routage
 
-- Use **Expo Router** for all navigation. Routes live in `src/app/` — every file there is a screen, `_layout.tsx` files define navigators. Keep non-route code (components, hooks, utils) outside `src/app/`.
-- Import `Link`, `router`, and `useLocalSearchParams` from `expo-router`.
-- Docs: https://docs.expo.dev/router/introduction.md
+- Utilise **Expo Router** pour toute la navigation. Les routes sont dans `src/app/` — chaque fichier est un écran, les fichiers `_layout.tsx` définissent les navigateurs. Garde le code hors routes (composants, hooks, utilitaires) en dehors de `src/app/`.
+- Importe `Link`, `router` et `useLocalSearchParams` depuis `expo-router`.
+- Doc : https://docs.expo.dev/router/introduction.md
 
-## Building with EAS
+## Build avec EAS
 
-Use EAS to build, sign, and submit the app in the cloud (`eas build`, `eas submit`) and to ship over-the-air updates (`eas update`) — no local Xcode or Android Studio required. Run EAS CLI as `bunx eas-cli <command>` in Bun projects, or `npx eas-cli@latest <command>` otherwise; substitute that for bare `eas` in docs examples.
-Docs: https://docs.expo.dev/eas/index.md
+EAS sert à compiler, signer et soumettre l'app dans le cloud (`eas build`, `eas submit`) et à publier des mises à jour à distance (`eas update`), sans Xcode ni Android Studio en local. Lance EAS CLI avec `bunx eas-cli <commande>` dans un projet Bun, sinon `npx eas-cli@latest <commande>`, à la place de `eas` seul dans les exemples de la doc.
+Doc : https://docs.expo.dev/eas/index.md
 
-## Rules
+## Règles
 
-- If `ios/` and `android/` directories do not exist, they are generated (Continuous Native Generation). Never create or edit them by hand — configure native behavior in `app.json` and config plugins.
-- Expo Go only includes its bundled native modules. After adding a library with native code, the app needs a development build: `npx expo run:ios|android` locally, or `eas build --profile development`.
-- Prefer recommended Expo modules over third-party libraries, and check your available skills before adding dependencies. Docs: https://docs.expo.dev/versions/latest/index.md
+- Si les dossiers `ios/` et `android/` n'existent pas, ils sont générés (Continuous Native Generation). Ne les crée ni ne les modifie jamais à la main — configure le natif dans `app.json` et les config plugins.
+- Expo Go n'inclut que ses modules natifs fournis. Après l'ajout d'une bibliothèque avec du code natif, l'app nécessite un development build : `npx expo run:ios|android` en local, ou `eas build --profile development`. (Pour ce projet évalué : Expo Go uniquement, donc pas de bibliothèque qui l'exige.)
+- Préfère les modules Expo recommandés aux bibliothèques tierces, et consulte les skills disponibles avant d'ajouter une dépendance. Doc : https://docs.expo.dev/versions/latest/index.md
+
+## Projet : Journal de rêves (projet évalué)
+
+Application mobile de journal de rêves, projet **individuel noté /20** du cours « Développement Environnement Mobile » (EPSI Bordeaux B2, enseignant Julien Couraud). Données locales sur le téléphone, sans serveur. Le projet prolonge le TD : passage de `kv-store` à une base **SQLite relationnelle**, avec modification, suppression, recherche et filtres.
+
+**Avant toute tâche, lis `docs/EVALUATION.md` (consignes, barème, checklist) et `docs/CURRENTS.md` (état, reprise).** Rappelle proactivement à Yann toute consigne oubliée ou non respectée, et passe la checklist de la section 8 d'EVALUATION.md avant chaque rendu ou fin de session.
+
+- Stack : Expo SDK 58, React Native 0.88, React 19, Expo Router (`src/app/`), TypeScript, `expo-sqlite`, `expo-crypto`, React Compiler et typed routes activés.
+- Langue : interface et commentaires en français. Alias d'import : `@/` = `src/`.
+- Doit fonctionner dans **Expo Go** (pas de development build) : toute lib via `npx expo install` + vérification de compatibilité Expo Go.
+
+### Règles imposées par l'évaluation (résumé)
+- Aucun SQL dans les écrans/composants : tout passe par `src/data/dream-repository.ts`.
+- Requêtes toujours paramétrées (`?`), jamais de concaténation. Écritures multi-tables dans `withTransactionAsync`.
+- Suppression avec confirmation dans l'écran (pas `Alert.alert` seul : sans effet sur le web).
+- `npx tsc --noEmit` et `npx expo lint` sans erreur avant chaque commit significatif ; commits fréquents et explicites.
+- Code typé et commenté (rôle de chaque fichier et fonction) ; clair et sombre lisibles.
+- Projet noté sur la compréhension : expliquer, ne pas livrer de code opaque.
+- Éliminatoire : l'app doit démarrer après `npm install` + `npx expo start`.
+- Rendu : dépôt Git + README (rapport) + captures dans `docs/captures/`, envoi par e-mail (détails dans EVALUATION.md).
+
+### Structure
+Actuelle :
+- `src/app/` : routes. `_layout.tsx` racine ; `(tabs)/index.tsx` (nouveau rêve), `(tabs)/journal.tsx` (liste).
+- `src/components/` : `DreamForm`, `DreamList`, `DateField` (+ `.web.tsx`), `Screen`.
+- `src/storage/dream-storage.ts` : ancien stockage kv-store (**à supprimer** une fois SQLite branché).
+- `src/types/dream.ts` : modèle `Dream`, `DreamInput`. `src/lib/text.ts` : texte et dates. `src/constants/theme.ts`, `src/hooks/` : thème.
+
+À ajouter (fournis par l'enseignant ou à écrire) : `src/data/database.ts` (schéma, migrations), `src/data/dream-repository.ts`, `src/components/DreamFilters.tsx`, `src/app/dream/[id].tsx`.
+
+### Documentation (dossier `docs/`) — à lire pour te repérer
+- `docs/EVALUATION.md` : consignes complètes du projet évalué (cahier des charges, bonus, livrables, barème, règles de travail, **checklist de suivi**). Référence de ce qu'il faut livrer ; cocher la checklist au fil de l'avancement.
+- `docs/CURRENTS.md` : état courant : fait, en cours, à faire, comment reprendre. À lire en début de session, à mettre à jour en fin de session.
+- `AGENTS.md` (ce fichier, à la racine car les outils le chargent automatiquement) : règles et infos générales.
+- `docs/captures/` : captures d'écran intégrées au README (rendu).
+- `README.md` (racine) : le rapport noté ; mis à jour automatiquement à chaque étape fonctionnelle (voir règle ci-dessous).
+
+Règle : tout nouveau fichier `.md` de documentation va dans `docs/` et doit être décrit ici.
+
+### Mise à jour automatique du README
+Le `README.md` à la racine est le **rapport noté** (2 pts). Mets-le à jour **automatiquement, sans qu'on te le demande**, après chaque modification qui aboutit à un résultat fonctionnel ou à une étape du projet (fonctionnalité branchée, fichier fourni intégré, bonus terminé…). Respecte les consignes de `docs/EVALUATION.md` (section 5) : 
+1. **Lancement** (prérequis, commandes) ; 2. **Structure et architecture** (dossiers, rôle de chaque partie, schéma de la base) ; 3. **Choix de conception et fonctionnalités** (obligatoires, bonus, justifications, difficultés) ; 4. **Captures** dans `docs/captures/`, intégrées au README (formulaire, Journal, filtres, modification, suppression, chaque bonus, clair et sombre).
+Tiens à jour le tableau « État d'avancement ». N'invente rien : ne marque « fait » que ce qui fonctionne et a été vérifié. Mets aussi à jour `docs/CURRENTS.md` et la checklist d'`EVALUATION.md` au même moment. Rédige en français.
