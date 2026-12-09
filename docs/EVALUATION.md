@@ -202,10 +202,10 @@ Documentation technique contenant :
 
 **Socle**
 - [x] `tsc` et `lint` sans erreur au départ (vérifié)
-- [ ] Les 4 fichiers fournis ajoutés au projet
+- [ ] Les 4 fichiers fournis ajoutés au projet (3/4 : `database.ts`, `_layout.tsx`, `dream-repository.ts` ; manque `DreamFilters.tsx`)
 
 **2.1 Stockage SQLite (3 pts)**
-- [ ] `_layout.tsx` remplacé par la version fournie
+- [x] `_layout.tsx` remplacé par la version fournie
 - [ ] Nouveau rêve → `createDream`
 - [ ] Journal → `searchDreams`
 - [ ] `src/storage/dream-storage.ts` supprimé
