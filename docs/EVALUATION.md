@@ -80,7 +80,7 @@ src/
 ├── constants/theme.ts         palette clair / sombre
 ├── hooks/                     use-color-scheme.ts, use-theme.ts
 ├── lib/text.ts                normalisation et mise en forme des textes
-├── storage/dream-storage.ts   persistance locale (à supprimer à la fin)
+├── storage/dream-storage.ts   persistance locale (supprimé le 2026-12-17)
 └── types/dream.ts             modèle de données
 ```
 
@@ -234,11 +234,11 @@ La version web n'est qu'une aide : le comportement de référence est celui obse
 
 ## 10. Checklist avant l'envoi
 
-- [ ] `npx tsc --noEmit` et `npx expo lint` sans erreur
-- [ ] Un rêve saisi reste dans le Journal après fermeture complète de l'application
-- [ ] « Vol » et « VOL » partagent le même tag
+- [x] `npx tsc --noEmit` et `npx expo lint` sans erreur (vérifié le 2026-12-17, après l'étape 1 ; à refaire avant le rendu)
+- [x] Un rêve saisi reste dans le Journal après fermeture complète de l'application (testé sur téléphone, 2026-12-17)
+- [x] « Vol » et « VOL » partagent le même tag (testé sur téléphone, 2026-12-17 : un seul tag, libellé du premier saisi)
 - [ ] Aucun SQL dans les écrans, uniquement des requêtes paramétrées dans le repository
-- [ ] `src/storage/dream-storage.ts` supprimé
+- [x] `src/storage/dream-storage.ts` supprimé (2026-12-17)
 - [ ] Modification (avec tags) et suppression (avec confirmation) fonctionnent
 - [ ] Recherche par mots-clés (sans accents ni casse) et les trois filtres combinables, avec « Tous »
 - [ ] Le filtre par tag ne propose que des tags utilisés

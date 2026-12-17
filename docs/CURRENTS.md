@@ -1,11 +1,12 @@
 # CURRENTS.md — État du projet et reprise
 
-Dernière mise à jour : 2026-12-16 (doc IA : liens, CHOIX_TECHNIQUES.md, méthode de travail) · Consignes complètes : `docs/EVALUATION.md` (checklist section 10) · Choix : `docs/CHOIX_TECHNIQUES.md`
+Dernière mise à jour : 2026-12-17 (étape 1 terminée : écrans branchés sur SQLite, testée sur téléphone) · Consignes complètes : `docs/EVALUATION.md` (checklist section 10) · Choix : `docs/CHOIX_TECHNIQUES.md`
 
 **Date limite : dimanche 20 décembre 2026, 23h59.**
 
 ## Prochaine séance
-- Aucun code le 16/12 au soir. Reprendre par l'écran **Nouveau rêve** → `createDream` (question ouverte : comment l'écran récupère-t-il la base `db` ?).
+- Étape 1 terminée et testée. Captures (`docs/captures/`, clair et sombre) : à faire à la fin, en une seule séance.
+- Étape 2 : `updateDream`, `deleteDream`, `dreamToInput`, écran `dream/[id].tsx`.
 - Bonus mis de côté pour le moment (3 pts au barème) : à rediscuter après les trois fonctionnalités obligatoires.
 - Yann doit récupérer `DreamFilters.tsx` sur la page Notion du sujet.
 
@@ -17,7 +18,7 @@ Dernière mise à jour : 2026-12-16 (doc IA : liens, CHOIX_TECHNIQUES.md, métho
 ## Fait (socle du TD)
 - Expo SDK 58 + Expo Router, onglets natifs « Nouveau rêve » / « Journal ».
 - Modèle `Dream` (type, tonalité, clarté, personnages, tags), `DreamForm`, `DateField`, `DreamList`, thème clair/sombre.
-- Stockage actuel : `expo-sqlite/kv-store` (`src/storage/dream-storage.ts`) — à remplacer.
+- Ancien stockage `expo-sqlite/kv-store` (`src/storage/dream-storage.ts`) : remplacé par SQLite et supprimé (2026-12-17).
 
 ## Fichiers fournis ajoutés (2026-12-09)
 - `src/data/database.ts` : complet. Schéma v1 (`dreams`, `tags`, `dream_tags`), migrations via `PRAGMA user_version`.
@@ -26,7 +27,7 @@ Dernière mise à jour : 2026-12-16 (doc IA : liens, CHOIX_TECHNIQUES.md, métho
 - Ces ajouts ne cassent pas l'app tant que les écrans ne sont pas branchés. Commités ; `tsc` et `lint` non relancés depuis ces ajouts.
 
 ## En cours
-- **Étape 1 (stockage SQLite)** : brancher les écrans sur le repository (voir ci-dessous). `DreamFilters.tsx` n'est pas encore ajouté.
+- Rien en cours : l'étape 1 (stockage SQLite) est terminée et testée. `DreamFilters.tsx` n'est pas encore ajouté (étape 3).
 
 ## À faire (ordre conseillé, points du barème)
 **0. Socle**
@@ -38,10 +39,11 @@ Dernière mise à jour : 2026-12-16 (doc IA : liens, CHOIX_TECHNIQUES.md, métho
 
 **1. Stockage SQLite (3 pts)** — consignes du sujet :
 - [x] Remplacer `_layout.tsx` par la version fournie.
-- [ ] Brancher **Nouveau rêve** (`(tabs)/index.tsx`) sur `createDream`, à la place de `addDream`.
-- [ ] Brancher **Journal** (`(tabs)/journal.tsx`) sur `searchDreams`, à la place de `listDreams`.
-- [ ] Supprimer `src/storage/dream-storage.ts` quand il n'est plus utilisé.
-- Critères : un rêve reste après fermeture de l'app ; « Vol » / « VOL » = même tag en base ; aucun SQL dans les écrans.
+- [x] Brancher **Nouveau rêve** (`(tabs)/index.tsx`) sur `createDream`, à la place de `addDream` (`useSQLiteContext()`).
+- [x] Brancher **Journal** (`(tabs)/journal.tsx`) sur `searchDreams`, à la place de `listDreams` (`[db]` dans les dépendances de `load`).
+- [x] Supprimer `src/storage/dream-storage.ts` (plus aucune référence dans `src/`).
+- [x] Test Expo Go (2026-12-17) : les rêves restent après fermeture de l'app ; « VOL » puis « Vol » = un seul tag (libellé du premier saisi).
+- Critère déjà respecté : aucun SQL dans les écrans.
 
 **2. Modification / suppression (4 pts)** — écrire `updateDream`, `deleteDream`, `dreamToInput` ; créer `src/app/dream/[id].tsx` ; `onPressDream` dans le Journal ; déclarer l'écran dans `_layout.tsx` ; suppression avec confirmation compatible web.
 

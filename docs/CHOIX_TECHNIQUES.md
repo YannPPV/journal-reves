@@ -33,6 +33,12 @@ Ils ne viennent pas de moi, mais je dois savoir les expliquer.
 - **Fichiers concernés :**
 ```
 
+### 2026-12-17 — Écrans branchés sur SQLite avec `useSQLiteContext()`
+- **Décision :** chaque écran récupère la base avec `useSQLiteContext()` et la passe en premier paramètre aux fonctions du repository (`createDream(db, input)`, `searchDreams(db)`). Dans le Journal, `db` est dans les dépendances du `useCallback` de `load`. L'ancien `dream-storage.ts` est supprimé.
+- **Pourquoi :** un hook ne peut être appelé que dans un composant, pas dans le repository. En passant `db` en paramètre, le repository reste de simples fonctions, sans React. Les écrans n'écrivent aucun SQL.
+- **Alternatives écartées :** appeler le hook dans le repository (impossible hors composant) ; ouvrir la base à la main dans chaque écran (plusieurs connexions, migrations non garanties).
+- **Fichiers concernés :** `src/app/(tabs)/index.tsx`, `src/app/(tabs)/journal.tsx`, `src/app/_layout.tsx`, `src/data/dream-repository.ts`.
+
 ### 2026-12-16 — Méthode de travail avec l'IA
 - **Décision :** l'agent explique l'étape, je propose mon approche, puis il code par petits morceaux commentés. J'écris parfois moi-même ; la répartition pourra changer.
 - **Pourquoi :** le projet est noté sur la compréhension, et le délai est serré.

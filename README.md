@@ -39,14 +39,16 @@ src/
 │   ├── DreamList.tsx         # Liste (FlatList, pull-to-refresh)
 │   ├── DateField.tsx / .web.tsx  # Sélecteur de date (natif / web)
 │   └── Screen.tsx            # Conteneur d'écran
-├── storage/dream-storage.ts  # Stockage kv-store (ancien, à remplacer par SQLite)
+├── data/
+│   ├── database.ts           # Schéma SQLite et migrations (PRAGMA user_version)
+│   └── dream-repository.ts   # Toutes les requêtes SQL (création, lecture, recherche…)
 ├── types/dream.ts            # Modèle de données (Dream, DreamInput…)
 ├── lib/text.ts               # Utilitaires texte et dates
 ├── constants/theme.ts        # Couleurs clair / sombre
 └── hooks/                    # Thème (use-theme, use-color-scheme)
 ```
 
-**Architecture cible** (en cours de mise en place) : `src/data/database.ts` (schéma et migrations SQLite) et `src/data/dream-repository.ts` (toutes les requêtes SQL). Les écrans n'appellent que des fonctions du repository et n'écrivent jamais de SQL.
+**Architecture** : `src/data/database.ts` (schéma et migrations SQLite) et `src/data/dream-repository.ts` (toutes les requêtes SQL). Les écrans n'appellent que des fonctions du repository et n'écrivent jamais de SQL. Ils récupèrent la base avec `useSQLiteContext()`, fournie par le `SQLiteProvider` de `src/app/_layout.tsx`, puis la passent en premier paramètre (`createDream(db, input)`, `searchDreams(db)`).
 
 **Schéma de la base** (cible) : trois tables — `dreams` (un rêve par ligne), `tags` (un tag par ligne, libellé normalisé unique) et `dream_tags` (liaison many-to-many, suppression en cascade). *Schéma détaillé à ajouter une fois `database.ts` intégré.*
 
@@ -62,8 +64,8 @@ src/
 
 | Fonctionnalité | Statut |
 |---|---|
-| Saisie d'un rêve (formulaire) et liste dans le Journal | ✅ Fait (stockage kv-store) |
-| Stockage dans une base SQLite | ⏳ À faire |
+| Saisie d'un rêve (formulaire) et liste dans le Journal | ✅ Fait |
+| Stockage dans une base SQLite | ✅ Fait : écrans branchés sur le repository ; rêves conservés après fermeture de l'app ; « Vol » et « VOL » donnent un seul tag (testé sur téléphone avec Expo Go) |
 | Modification et suppression d'un rêve | ⏳ À faire |
 | Recherche et filtres (type, tonalité, tag) | ⏳ À faire |
 | Bonus | ⏳ À choisir |
