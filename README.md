@@ -58,7 +58,8 @@ src/
 - **Tags normalisés** : « Vol », « VOL » et « #vol » désignent le même tag.
 - **Thème clair et sombre** suivant le réglage du téléphone.
 - **Composants réutilisés** : un même `DreamForm` pour créer et (à venir) modifier un rêve.
-- **Choix SQLite** (en cours) : contraintes garanties par la base, migrations par `PRAGMA user_version`, requêtes paramétrées, transactions pour les écritures multi-tables.
+- **Base SQLite (imposée par le sujet)** : le schéma, les migrations et le repository sont fournis par l'enseignant. J'ai branché les écrans dessus et je les ai expliqués, mais ce ne sont pas mes choix de conception.
+- *Mes propres choix de conception : à compléter à partir de l'étape 2 (voir `docs/CHOIX_TECHNIQUES.md`, section « Mes choix »).*
 
 ### État d'avancement
 
@@ -66,7 +67,7 @@ src/
 |---|---|
 | Saisie d'un rêve (formulaire) et liste dans le Journal | ✅ Fait |
 | Stockage dans une base SQLite | ✅ Fait : écrans branchés sur le repository ; rêves conservés après fermeture de l'app ; « Vol » et « VOL » donnent un seul tag (testé sur téléphone avec Expo Go) |
-| Modification et suppression d'un rêve | ⏳ À faire |
+| Modification et suppression d'un rêve | 🔧 En cours : `updateDream`, `deleteDream` et `dreamToInput` écrites dans le repository, écran de modification `dream/[id]` branché depuis le Journal (`tsc` et lint sans erreur, pas encore testé sur téléphone) ; confirmation de suppression à faire |
 | Recherche et filtres (type, tonalité, tag) | ⏳ À faire |
 | Bonus | ⏳ À choisir |
 

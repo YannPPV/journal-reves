@@ -67,6 +67,7 @@ Yann doit comprendre ce qui est fait : le guider et l'aider, pas faire à sa pla
 1. Expliquer l'étape avant de coder.
 2. Laisser Yann proposer son approche.
 3. Coder par petits morceaux et les expliquer. Yann peut aussi écrire lui-même (répartition à ajuster avec lui).
+   **Choix techniques : c'est Yann qui décide.** Quand il y a un choix à faire (approche, bibliothèque, structure, comportement), présenter les options avec leurs avantages et inconvénients, donner une recommandation si utile, puis attendre sa décision avant de coder. Ne jamais trancher à sa place.
 4. Noter chaque nouveau choix technique dans [docs/CHOIX_TECHNIQUES.md](docs/CHOIX_TECHNIQUES.md) (date, décision, raison, alternatives, fichiers).
 
 ### Structure
