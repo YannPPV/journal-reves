@@ -73,10 +73,10 @@ Yann doit comprendre ce qui est fait : le guider et l'aider, pas faire à sa pla
 Actuelle :
 - `src/app/` : routes. `_layout.tsx` racine ; `(tabs)/index.tsx` (nouveau rêve), `(tabs)/journal.tsx` (liste).
 - `src/components/` : `DreamForm`, `DreamList`, `DateField` (+ `.web.tsx`), `Screen`.
-- `src/storage/dream-storage.ts` : ancien stockage kv-store (**à supprimer** une fois SQLite branché).
+- `src/data/` : `database.ts` (schéma, migrations) et `dream-repository.ts` (tout le SQL). L'ancien `src/storage/dream-storage.ts` (kv-store) est supprimé.
 - `src/types/dream.ts` : modèle `Dream`, `DreamInput`. `src/lib/text.ts` : texte et dates. `src/constants/theme.ts`, `src/hooks/` : thème.
 
-À ajouter (fournis par l'enseignant ou à écrire) : `src/data/database.ts` (schéma, migrations), `src/data/dream-repository.ts`, `src/components/DreamFilters.tsx`, `src/app/dream/[id].tsx`.
+À ajouter (fournis par l'enseignant ou à écrire) : `src/components/DreamFilters.tsx`, `src/app/dream/[id].tsx`.
 
 ### Documentation (dossier `docs/`) — à lire pour te repérer
 - [docs/EVALUATION.md](docs/EVALUATION.md) : consignes complètes du projet évalué (cahier des charges, bonus, livrables, barème, règles de travail, **checklist de suivi**). Référence de ce qu'il faut livrer ; cocher la checklist au fil de l'avancement.
