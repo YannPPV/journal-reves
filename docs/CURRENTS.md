@@ -1,6 +1,13 @@
 # CURRENTS.md — État du projet et reprise
 
-Dernière mise à jour : 2026-12-09 (ajout de database.ts, _layout.tsx, dream-repository.ts) · Consignes complètes : `docs/EVALUATION.md` (checklist section 8)
+Dernière mise à jour : 2026-12-16 (doc IA : liens, CHOIX_TECHNIQUES.md, méthode de travail) · Consignes complètes : `docs/EVALUATION.md` (checklist section 10) · Choix : `docs/CHOIX_TECHNIQUES.md`
+
+**Date limite : dimanche 20 décembre 2026, 23h59.**
+
+## Prochaine séance
+- Aucun code le 16/12 au soir. Reprendre par l'écran **Nouveau rêve** → `createDream` (question ouverte : comment l'écran récupère-t-il la base `db` ?).
+- Bonus mis de côté pour le moment (3 pts au barème) : à rediscuter après les trois fonctionnalités obligatoires.
+- Yann doit récupérer `DreamFilters.tsx` sur la page Notion du sujet.
 
 ## Reprendre le projet
 1. `npm install` puis `npx expo start`, test avec Expo Go sur appareil réel.
@@ -16,7 +23,7 @@ Dernière mise à jour : 2026-12-09 (ajout de database.ts, _layout.tsx, dream-re
 - `src/data/database.ts` : complet. Schéma v1 (`dreams`, `tags`, `dream_tags`), migrations via `PRAGMA user_version`.
 - `src/app/_layout.tsx` : version fournie intégrée (`SQLiteProvider` + `migrateDatabase`). Reste à y déclarer l'écran `dream/[id]` quand il existera.
 - `src/data/dream-repository.ts` : version partielle ajoutée. Déjà écrits : `searchDreams` (mots-clés seulement), `getDream`, `createDream` (transaction), `findOrCreateTags`, `linkTags`, `rowToDream`, `buildSearchText`. Marqués « À compléter » : filtres type/tonalité/tag dans `DreamFilters` et `searchDreams`, `listTags`, `updateDream`, `deleteDream`, `dreamToInput`.
-- Ces ajouts ne cassent pas l'app tant que les écrans ne sont pas branchés. Pas encore committé ; `tsc` et `lint` non relancés depuis ces ajouts.
+- Ces ajouts ne cassent pas l'app tant que les écrans ne sont pas branchés. Commités ; `tsc` et `lint` non relancés depuis ces ajouts.
 
 ## En cours
 - **Étape 1 (stockage SQLite)** : brancher les écrans sur le repository (voir ci-dessous). `DreamFilters.tsx` n'est pas encore ajouté.
@@ -40,7 +47,7 @@ Dernière mise à jour : 2026-12-09 (ajout de database.ts, _layout.tsx, dream-re
 
 **3. Recherche et filtres (3 pts)** — `DreamFilters` dans le Journal ; filtres type, tonalité, tag (`listTags` + `tagId` en sous-requête), option « Tous ».
 
-**4. Transversal / rendu** — code commenté, clair/sombre, test Expo Go, 2 bonus aboutis (3 pts), README-rapport (lancement, architecture + schéma de la base, choix, difficultés), captures dans `docs/captures/`, confirmer la date limite (non renseignée), envoi e-mail `[B2DEV - DevMobile] NOM Prénom`.
+**4. Transversal / rendu** — code commenté, clair/sombre, test Expo Go, 2 bonus aboutis (3 pts), README-rapport (lancement, architecture + schéma de la base, choix, difficultés), captures dans `docs/captures/`, envoi e-mail `[B2DEV - DevMobile] NOM Prénom`.
 
 ## Points d'attention
 - Les rêves du TD (kv-store) ne sont pas migrés : le journal repart vide, c'est normal.
