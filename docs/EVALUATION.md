@@ -90,14 +90,14 @@ Avant de commencer, le socle doit fonctionner, et `npx tsc --noEmit` comme `npx 
 
 ## 6. Fichiers fournis (à ajouter au projet)
 
-Quatre fichiers sont fournis comme exemples de référence. Les parties marquées « À compléter » sont à écrire en s'inspirant du code qui les entoure. Les ajouter ne casse pas l'application tant que les écrans ne sont pas branchés sur la nouvelle base.
+Quatre fichiers sont fournis comme exemples de référence. Les parties marquées « À compléter » dans le sujet étaient à écrire en s'inspirant du code qui les entoure. **Toutes sont écrites et intégrées au projet (2026-12-18).**
 
 | Fichier | Statut | Rôle |
 |---|---|---|
 | `src/data/database.ts` | Complet | Schéma de la base et migrations |
-| `src/app/_layout.tsx` | Partiel | Ouverture de la base au démarrage de l'application |
-| `src/data/dream-repository.ts` | Partiel | Opérations sur les rêves : création, lecture, recherche… |
-| `src/components/DreamFilters.tsx` | Partiel | Barre de recherche et filtres du Journal |
+| `src/app/_layout.tsx` | Partiel → complété | Ouverture de la base au démarrage de l'application |
+| `src/data/dream-repository.ts` | Partiel → complété | Opérations sur les rêves : création, lecture, recherche… |
+| `src/components/DreamFilters.tsx` | Partiel → complété | Barre de recherche et filtres du Journal |
 
 ### Schéma de la base (version 1, `database.ts`)
 
@@ -111,7 +111,7 @@ Quatre fichiers sont fournis comme exemples de référence. Les parties marquée
 
 `DreamFilters` (avec seulement `query`), `rowToDream`, `buildSearchText`, `findOrCreateTags`, `linkTags`, `SELECT_DREAMS`, `searchDreams` (critère `query` seulement), `getDream`, `createDream` (dans une transaction).
 
-### Ce qui est à compléter (marqué « À compléter »)
+### Ce qui était à compléter (fait)
 
 - `_layout.tsx` : déclarer l'écran de modification d'un rêve dans la pile.
 - `dream-repository.ts` :
@@ -234,19 +234,19 @@ La version web n'est qu'une aide : le comportement de référence est celui obse
 
 ## 10. Checklist avant l'envoi
 
-- [x] `npx tsc --noEmit` et `npx expo lint` sans erreur (vérifié le 2026-12-17, après l'étape 1 ; à refaire avant le rendu)
+- [x] `npx tsc --noEmit` et `npx expo lint` sans erreur (vérifié le 2026-12-18 ; à refaire avant le rendu)
 - [x] Un rêve saisi reste dans le Journal après fermeture complète de l'application (testé sur téléphone, 2026-12-17)
 - [x] « Vol » et « VOL » partagent le même tag (testé sur téléphone, 2026-12-17 : un seul tag, libellé du premier saisi)
-- [ ] Aucun SQL dans les écrans, uniquement des requêtes paramétrées dans le repository
+- [x] Aucun SQL dans les écrans, uniquement des requêtes paramétrées dans le repository (vérifié par recherche dans `src/app`, `components`, `hooks`, `lib`, 2026-12-18)
 - [x] `src/storage/dream-storage.ts` supprimé (2026-12-17)
 - [x] Modification (avec tags) et suppression (avec confirmation) fonctionnent (testé sur téléphone, 2026-12-18)
 - [x] Recherche par mots-clés (sans accents ni casse) et les trois filtres combinables, avec « Tous » (testé sur téléphone, 2026-12-18)
 - [x] Le filtre par tag ne propose que des tags utilisés (`listTags` ; tag fantôme réinitialisé)
-- [ ] Mode clair et mode sombre lisibles
-- [ ] Au moins 2 bonus aboutis
+- [x] Mode clair et mode sombre lisibles (captures des 6 écrans en clair et en sombre, 2026-12-18)
+- [ ] Au moins 2 bonus aboutis — **non fait, décision de Yann (2026-12-18) : un seul bonus (interface et ergonomie)**
 - [ ] Tout testé sur un appareil réel avec Expo Go
-- [ ] Code commenté
-- [ ] README complet : lancement, structure et schéma de la base, choix et difficultés, captures dans `docs/captures/`
+- [x] Code commenté (en-tête de chaque fichier, rôle de chaque fonction du repository, 2026-12-18)
+- [x] README complet : lancement, structure et schéma de la base, choix et difficultés, captures dans `docs/captures/` (2026-12-18)
 - [ ] Historique de commits régulier et explicite, `node_modules` exclu
 - [ ] Test final : `git clone` dans un dossier neuf, `npm install`, `npx expo start`
 - [ ] Mail envoyé avant dimanche 20 décembre 23h59, objet `[B2DEV - DevMobile] NOM Prénom`, avec le lien du dépôt

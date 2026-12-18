@@ -1,7 +1,8 @@
 // src/data/dream-repository.ts
 // Toutes les opérations sur les rêves : création, lecture, modification,
 // suppression et recherche. Les écrans n'écrivent jamais de SQL eux-mêmes.
-// Fichier fourni partiellement : les parties « À compléter » sont à écrire.
+// Fourni en partie par l'enseignant ; la modification, la suppression, les filtres
+// et `listTags` ont été écrits dans le cadre du projet.
 
 import { randomUUID } from 'expo-crypto';
 import { SQLiteDatabase } from 'expo-sqlite';
@@ -184,6 +185,7 @@ export async function listTags(db: SQLiteDatabase): Promise<Tag[]> {
   );
 }
 
+/** Lit un rêve avec ses tags, ou renvoie null s'il n'existe pas. */
 export async function getDream(
   db: SQLiteDatabase,
   id: string,
@@ -195,6 +197,7 @@ export async function getDream(
   return row ? rowToDream(row) : null;
 }
 
+/** Crée un rêve et ses tags, puis renvoie l'identifiant du nouveau rêve. */
 export async function createDream(
   db: SQLiteDatabase,
   input: DreamInput,
@@ -222,6 +225,7 @@ export async function createDream(
   return id;
 }
 
+/** Modifie un rêve et ses tags (transaction : tout est enregistré, ou rien). */
 export async function updateDream(
   db: SQLiteDatabase,
   id: string,
@@ -247,7 +251,7 @@ export async function updateDream(
   });
 }
 
-
+/** Supprime un rêve ; la cascade de la base supprime aussi ses liens avec les tags. */
 export async function deleteDream(
   db: SQLiteDatabase,
   id: string,

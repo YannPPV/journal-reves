@@ -5,8 +5,6 @@ Voir aussi : [EVALUATION.md](EVALUATION.md) (consignes) · [CURRENTS.md](CURRENT
 
 ## Choix imposés par le sujet ou fournis par l'enseignant
 
-Ils ne viennent pas de moi, mais je dois savoir les expliquer.
-
 | Choix | À quoi ça sert | Alternative écartée | Fichiers |
 |---|---|---|---|
 | Expo SDK 58 + Expo Router, testé dans Expo Go | Une route par fichier, test direct sur le téléphone | Development build (hors cadre) | `src/app/` |
@@ -25,16 +23,6 @@ Ils ne viennent pas de moi, mais je dois savoir les expliquer.
 | Filtres type / tonalité / tag dans `searchDreams` (une condition par filtre, reliées par `AND`) ; filtre par tag en sous-requête `IN (SELECT …)` ; `DreamFilters` affiché dans le Journal (étape 3) | Les filtres se combinent entre eux et avec la recherche en une seule requête paramétrée ; la sous-requête garde tous les tags du rêve dans le résultat (un `JOIN` filtrerait aussi les tags affichés) | Filtrer le tableau déjà chargé en JavaScript (`.filter()` sur le state) : écarté car le sujet demande les conditions dans `searchDreams` | `dream-repository.ts`, `DreamFilters.tsx`, `(tabs)/journal.tsx` |
 
 ## Mes choix
-
-À compléter à chaque décision, avec ce modèle :
-
-```markdown
-### AAAA-MM-JJ — Titre du choix
-- **Décision :**
-- **Pourquoi :**
-- **Alternatives écartées :**
-- **Fichiers concernés :**
-```
 
 ### 2026-12-16 — Méthode de travail avec l'IA
 - **Décision :** l'agent explique l'étape, je propose mon approche, puis il code par petits morceaux commentés. J'écris parfois moi-même ; la répartition pourra changer.
@@ -133,7 +121,7 @@ Ils ne viennent pas de moi, mais je dois savoir les expliquer.
 - **Fichiers concernés :** `src/components/ScreenTitle.tsx`, `(tabs)/journal.tsx`, `(tabs)/index.tsx`.
 
 ### 2026-12-18 — Formulaire : composants Expo UI conservés, mise en forme par le style seulement
-- **Décision :** `DreamForm` garde les composants d'Expo UI (`TextInput`, `Picker`, `Slider`, `Button`). La mise en forme se fait uniquement par des propriétés de style : champs et lignes Type/Tonalité en « cartes » (fond carte, bordure fine, coins arrondis à 12, lignes de 48 px), libellés au style de la maquette, bouton « Enregistrer » de 52 px arrondi, `seedColor` sur les `Host` (aussi dans `DateField`), champ « Récit » de hauteur fixe (140 px).
+- **Décision :** `DreamForm` garde les composants d'Expo UI (`Picker`, `Slider`, `Button` ; les champs texte ont été remplacés ensuite, voir l'entrée « Champs texte du formulaire en React Native »). La mise en forme se fait uniquement par des propriétés de style : champs et lignes Type/Tonalité en « cartes » (fond carte, bordure fine, coins arrondis à 12, lignes de 48 px), libellés au style de la maquette, bouton « Enregistrer » de 52 px arrondi, `seedColor` sur les `Host` (aussi dans `DateField`), champ « Récit » de hauteur fixe (140 px).
 - **Pourquoi :** `Picker`, `Slider` et `Button` n'acceptent presque aucune option de style ; on s'en tient à ce que le style permet, sans nouveau fichier ni nouvelle logique. La hauteur fixe du récit évite qu'un long récit déborde sur la ligne de date (le conteneur mesure sa hauteur une seule fois).
 - **Alternatives écartées :** reconstruire le formulaire en React Native pur (5 nouveaux composants : lignes, champs, choix en boîte, 5 crans pour la clarté, bouton en pilule) pour coller exactement à la maquette. Essayé puis abandonné : trop de fichiers pour un projet à expliquer, et le formulaire fourni par l'enseignant aurait été remplacé.
 - **Ce que le style seul ne permet pas :** traits fins sous chaque ligne, valeur alignée à droite en accent avec flèche, 5 crans visibles du curseur, pastille de date.
@@ -162,3 +150,9 @@ Ils ne viennent pas de moi, mais je dois savoir les expliquer.
 - **Pourquoi :** le `paddingHorizontal` mis directement sur un `Host` n'est pas respecté : le premier filtre débordait sur la gauche. Des largeurs en pourcentage ne garantissent ni l'égalité ni le centrage.
 - **Alternatives écartées :** largeurs en pourcentage (32 %, puis 31 %, puis 35/31/26 %) dans un seul `Host`.
 - **Fichiers concernés :** `src/components/DreamFilters.tsx`.
+
+### 2026-12-18 — Champs texte du formulaire en React Native, `KeyboardAvoidingView`
+- **Décision :** Récit, Personnages et Tags utilisent le `TextInput` de React Native (état en `useState`, plus `useNativeState`), et `DreamForm` est entouré d'un `KeyboardAvoidingView`. `Picker`, `Slider` et `Button` restent ceux d'Expo UI.
+- **Pourquoi :** avec le clavier ouvert, les champs du bas étaient recouverts. En défilant, le champ Récit (un `Host` natif d'Expo UI) restait collé à l'écran et passait sur la date : un `Host` est une vue native dont la position ne reste pas toujours synchronisée avec le `ScrollView` React Native. Fixer sa hauteur n'a rien changé.
+- **Alternatives écartées :** garder les champs Expo UI avec une hauteur fixe (essayé, sans effet) ; reconstruire tout le formulaire en React Native pur (trop de fichiers pour un projet à expliquer).
+- **Fichiers concernés :** `src/components/DreamForm.tsx`.
