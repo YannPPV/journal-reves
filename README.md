@@ -38,12 +38,13 @@ src/
 ├── components/               # Composants réutilisables
 │   ├── DreamForm.tsx         # Formulaire de rêve
 │   ├── DreamList.tsx         # Liste (FlatList, pull-to-refresh)
+│   ├── DreamFilters.tsx      # Recherche et filtres du Journal (type, tonalité, tag)
 │   ├── DateField.tsx / .web.tsx  # Sélecteur de date (natif / web)
 │   ├── ConfirmModal.tsx      # Boîte de confirmation (Modal), utilisée pour la suppression
 │   └── Screen.tsx            # Conteneur d'écran
 ├── data/
 │   ├── database.ts           # Schéma SQLite et migrations (PRAGMA user_version)
-│   └── dream-repository.ts   # Toutes les requêtes SQL (création, lecture, recherche…)
+│   └── dream-repository.ts   # Toutes les requêtes SQL (création, lecture, recherche avec filtres, tags…)
 ├── types/dream.ts            # Modèle de données (Dream, DreamInput…)
 ├── lib/text.ts               # Utilitaires texte et dates
 ├── constants/theme.ts        # Couleurs clair / sombre
@@ -63,6 +64,7 @@ src/
 - **Base SQLite (imposée par le sujet)** : le schéma, les migrations et le repository sont fournis par l'enseignant. J'ai branché les écrans dessus et je les ai expliqués, mais ce ne sont pas mes choix de conception.
 - **Modification** : l'écran `dream/[id]` charge le rêve (états `loading`, introuvable, formulaire), pré-remplit `DreamForm` avec `dreamToInput`, enregistre avec `updateDream` (transaction : rêve puis tags) et revient au Journal avec `router.back()`.
 - **Suppression avec confirmation dans un `Modal`** (`ConfirmModal`) : `Alert.alert` ne fait rien sur le web, alors qu'un `Modal` fonctionne partout et ressemble à une vraie boîte de dialogue. `deleteDream` est un seul `DELETE` : la cascade de la base nettoie `dream_tags`, sans transaction explicite. Retour au Journal avec `router.back()`, qui se recharge via `useFocusEffect`.
+- **Recherche et filtres dans le repository** : chaque filtre actif ajoute une condition à la requête de `searchDreams` (valeurs en `?`, conditions reliées par `AND`), donc recherche et filtres se combinent. Le filtre par tag utilise une sous-requête `IN (SELECT …)` pour que le rêve garde tous ses tags. `listTags` (`JOIN` + `DISTINCT`) ne propose que des tags utilisés. Le Journal garde les filtres dans un état et relance la recherche quand ils changent ; les tags sont chargés dans un `useFocusEffect` séparé, et si le tag filtré disparaît (dernier rêve supprimé), le filtre revient à « Tous ». L'option « Tous » des `Picker` est la constante `ALL`, convertie en `undefined`.
 - *Autres choix de conception : à compléter (voir `docs/CHOIX_TECHNIQUES.md`, section « Mes choix »).*
 
 ### État d'avancement
@@ -72,7 +74,7 @@ src/
 | Saisie d'un rêve (formulaire) et liste dans le Journal | ✅ Fait |
 | Stockage dans une base SQLite | ✅ Fait : écrans branchés sur le repository ; rêves conservés après fermeture de l'app ; « Vol » et « VOL » donnent un seul tag (testé sur téléphone avec Expo Go) |
 | Modification et suppression d'un rêve | ✅ Fait : `updateDream`, `deleteDream` et `dreamToInput` dans le repository, écran `dream/[id]` branché depuis le Journal, suppression avec confirmation (`ConfirmModal`) ; modification et suppression testées sur téléphone avec Expo Go (2026-12-18) |
-| Recherche et filtres (type, tonalité, tag) | ⏳ À faire |
+| Recherche et filtres (type, tonalité, tag) | ✅ Fait : `searchDreams` avec une condition par filtre, `listTags`, `DreamFilters` (recherche + trois `Picker` avec « Tous ») branché dans le Journal ; testé sur téléphone avec Expo Go (2026-12-18) |
 | Bonus | ⏳ À choisir |
 
 ### Difficultés rencontrées

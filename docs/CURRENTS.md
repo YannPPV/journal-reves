@@ -1,22 +1,22 @@
 # CURRENTS.md — État du projet et reprise
 
-Dernière mise à jour : 2026-12-18 (étapes 1 et 2 terminées et testées sur téléphone ; prochaine étape : recherche et filtres) · Consignes complètes : `docs/EVALUATION.md` (checklist section 10) · Choix : `docs/CHOIX_TECHNIQUES.md`
+Dernière mise à jour : 2026-12-18 (étapes 1, 2 et 3 terminées et testées sur téléphone ; prochaine étape : bonus, captures, rendu) · Consignes complètes : `docs/EVALUATION.md` (checklist section 10) · Choix : `docs/CHOIX_TECHNIQUES.md`
 
 **Date limite : dimanche 20 décembre 2026, 23h59.**
 
 ## Prochaine séance
-- **Branche courante : `feat/edit-delete`** (créée après le merge de la PR #1 `feat/sqlite` dans `master`).
+- **Branche courante : `feat/filters`** (créée après le merge de la PR #2 `feat/edit-delete` dans `master`).
 - Étape 1 terminée, testée sur téléphone et mergée. Captures (`docs/captures/`, clair et sombre) : à faire à la fin, en une seule séance.
 - **Étape 2, fait (2026-12-17)** dans `dream-repository.ts`, écrit par Yann : `updateDream` (transaction : `UPDATE` + `linkTags`), `deleteDream` (un seul `DELETE`, cascade sur `dream_tags`, sans transaction : choix noté), `dreamToInput` (`tags` : `Tag[]` → `string[]` avec `.map`). `tsc` et lint sans erreur.
 - **Étape 2, écran de modification écrit (2026-12-17)** : `src/app/dream/[id].tsx` (`useLocalSearchParams`, `getDream` dans un `useEffect`, états `loading` / introuvable / formulaire, `DreamForm` pré-rempli avec `dreamToInput`, `updateDream` puis `router.back()`), `onPressDream` branché dans le Journal (`router.push` vers `/dream/[id]`), écran déclaré dans `_layout.tsx`. `tsc` et lint sans erreur ; **pas encore testé sur téléphone**.
 - **Étape 2, suppression écrite (2026-12-18)** : `src/components/ConfirmModal.tsx` (boîte de confirmation basée sur `Modal`, générique) et bouton « Supprimer ce rêve » dans `dream/[id].tsx` (`deleteDream` puis `router.back()`). `tsc` et lint sans erreur.
 - **Étape 2 terminée (2026-12-18)** : modification et suppression testées sur téléphone avec Expo Go, elles fonctionnent. Captures (modification, suppression, clair et sombre) à faire en fin de projet.
-- **Étape suivante : 3, recherche et filtres** (`DreamFilters.tsx` à récupérer sur la page Notion, `listTags`, filtres type / tonalité / tag dans `searchDreams`).
+- **Étape 3 terminée (2026-12-18)** : `DreamFilters` (type, tonalité, tag) et `listTags` (`JOIN` + `DISTINCT`) dans `dream-repository.ts` ; `searchDreams` avec une condition par filtre (tag en sous-requête) ; `journal.tsx` garde `filters`, charge les tags dans un `useFocusEffect` séparé et remet le filtre à « Tous » si le tag disparaît ; `DreamFilters.tsx` avec trois `Picker` et la constante `ALL`. `tsc` et lint sans erreur ; testé sur téléphone avec Expo Go. Choix notés dans `CHOIX_TECHNIQUES.md`. Captures (filtres, clair et sombre) à faire en fin de projet.
+- **Étape suivante : bonus (2 aboutis, 3 pts), puis README final, captures, test de clone propre, envoi.**
 - **Choix notés (2026-12-17)** : état `loading` séparé de `dream`, `router.back()` après enregistrement (« Mes choix ») ; réutilisation de `DreamForm` (imposée par le sujet, tableau des choix imposés). Choix de la suppression notés le 2026-12-18 (`Modal`, `router.back()`).
 - **Mes choix à noter** (`CHOIX_TECHNIQUES.md`, « Mes choix ») : seulement les décisions de Yann (réutilisation de `DreamForm`). Ne pas y mettre les éléments fournis par le sujet (repository, `useSQLiteContext()`, `useFocusEffect`).
 - **Difficultés du README** : section volontairement vide, à remplir seulement avec ce que Yann a réellement rencontré.
 - Bonus mis de côté pour le moment (3 pts au barème) : à rediscuter après les trois fonctionnalités obligatoires.
-- Yann doit récupérer `DreamFilters.tsx` sur la page Notion du sujet.
 
 ## Reprendre le projet
 1. `npm install` puis `npx expo start`, test avec Expo Go sur appareil réel.
@@ -35,14 +35,14 @@ Dernière mise à jour : 2026-12-18 (étapes 1 et 2 terminées et testées sur t
 - Ces ajouts ne cassent pas l'app tant que les écrans ne sont pas branchés. Commités ; `tsc` et `lint` non relancés depuis ces ajouts.
 
 ## En cours
-- Rien en cours : les étapes 1 (stockage SQLite) et 2 (modification, suppression) sont terminées et testées. `DreamFilters.tsx` n'est pas encore ajouté (étape 3).
+- Rien en cours : les étapes 1 (stockage SQLite), 2 (modification, suppression) et 3 (recherche et filtres) sont terminées et testées. Reste : bonus, transversal et rendu. Commit de l'étape 3 à faire.
 
 ## À faire (ordre conseillé, points du barème)
 **0. Socle**
 - [x] `tsc` et `lint` sans erreur au départ (vérifié par Yann, 2026-12-09).
 - [x] `src/data/database.ts`
-- [~] `src/data/dream-repository.ts` (modification, suppression, `dreamToInput` écrites ; restent `listTags` et les filtres, étape 3)
-- [ ] `src/components/DreamFilters.tsx` (à ajouter, partiel, à compléter)
+- [x] `src/data/dream-repository.ts` (complet : filtres, `listTags`, modification, suppression, `dreamToInput`)
+- [x] `src/components/DreamFilters.tsx` (recherche + trois `Picker`)
 - [x] `src/app/_layout.tsx` (version fournie, SQLiteProvider ; écran `dream/[id]` à déclarer plus tard)
 
 **1. Stockage SQLite (3 pts)** — consignes du sujet :
@@ -61,7 +61,9 @@ Dernière mise à jour : 2026-12-18 (étapes 1 et 2 terminées et testées sur t
 - [x] Suppression avec confirmation compatible web (`ConfirmModal`) : écrite et testée sur téléphone.
 - [x] Test Expo Go : modifier (avec tags) et supprimer (2026-12-18).
 
-**3. Recherche et filtres (3 pts)** — `DreamFilters` dans le Journal ; filtres type, tonalité, tag (`listTags` + `tagId` en sous-requête), option « Tous ».
+**3. Recherche et filtres (3 pts)** — fait (2026-12-18)
+- [x] `DreamFilters` dans le Journal ; filtres type, tonalité, tag (`listTags` + `tagId` en sous-requête), option « Tous ».
+- [x] Test Expo Go : filtres seuls et combinés avec la recherche.
 
 **4. Transversal / rendu** — code commenté, clair/sombre, test Expo Go, 2 bonus aboutis (3 pts), README-rapport (lancement, architecture + schéma de la base, choix, difficultés), captures dans `docs/captures/`, envoi e-mail `[B2DEV - DevMobile] NOM Prénom`.
 
