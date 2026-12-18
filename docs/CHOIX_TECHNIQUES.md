@@ -22,6 +22,7 @@ Ils ne viennent pas de moi, mais je dois savoir les expliquer.
 | Migrations avec `PRAGMA user_version` | Faire évoluer le schéma sans perdre les données | Recréer la base | `database.ts` |
 | `DreamForm` réutilisé pour la modification (`initialValue`, `submitLabel`) et `onPressDream` dans `DreamList` | Un seul formulaire pour créer et modifier ; la liste reste indépendante de la navigation. Demandé par le sujet (section 7.2) | Un second formulaire dédié à la modification | `DreamForm.tsx`, `DreamList.tsx`, `src/app/dream/[id].tsx` |
 | Écrans branchés avec `useSQLiteContext()`, `db` passé en premier paramètre au repository | Un hook ne s'appelle que dans un composant ; le repository reste de simples fonctions. Imposé par la signature des fonctions fournies (étape 1 : j'ai branché `index.tsx` et `journal.tsx`, supprimé `dream-storage.ts`) | Appeler le hook dans le repository (impossible) | `(tabs)/index.tsx`, `(tabs)/journal.tsx`, `_layout.tsx` |
+| Filtres type / tonalité / tag dans `searchDreams` (une condition par filtre, reliées par `AND`) ; filtre par tag en sous-requête `IN (SELECT …)` ; `DreamFilters` affiché dans le Journal (étape 3) | Les filtres se combinent entre eux et avec la recherche en une seule requête paramétrée ; la sous-requête garde tous les tags du rêve dans le résultat (un `JOIN` filtrerait aussi les tags affichés) | Filtrer le tableau déjà chargé en JavaScript (`.filter()` sur le state) : écarté car le sujet demande les conditions dans `searchDreams` | `dream-repository.ts`, `DreamFilters.tsx`, `(tabs)/journal.tsx` |
 
 ## Mes choix
 
@@ -76,3 +77,21 @@ Ils ne viennent pas de moi, mais je dois savoir les expliquer.
 - **Pourquoi :** en React Native, un toucher sur un élément non « cliquable » remonte au parent cliquable. Sans ce `Pressable`, un clic sur la carte fermerait la boîte, car il serait compté comme un clic sur le voile (essayé : sans `onPress`, la carte ne réagit plus). Le `onPress` vide ne fait rien : il sert à ce que la carte capte le toucher.
 - **Alternatives écartées :** voile et carte frères dans une `View` (voile en `StyleSheet.absoluteFill` derrière la carte, sans `onPress` vide) : plus explicite, mais je garde la version qui fonctionne déjà et que j'ai comprise.
 - **Fichiers concernés :** `src/components/ConfirmModal.tsx`.
+
+### 2026-12-18 — Tags chargés dans un `useFocusEffect` séparé
+- **Décision :** dans le Journal, la liste des tags (`listTags`) est chargée dans son propre `useFocusEffect`, distinct de celui qui charge les rêves.
+- **Pourquoi :** les tags ne dépendent pas des filtres. Ils ne sont donc rechargés qu'au retour sur l'onglet (un rêve a pu créer ou libérer un tag), et non à chaque frappe dans la recherche : moins de requêtes.
+- **Alternatives écartées :** charger `listTags` dans le même `load` que `searchDreams` : plus simple (un seul effet), mais la requête serait relancée à chaque changement de filtre pour rien.
+- **Fichiers concernés :** `src/app/(tabs)/journal.tsx`.
+
+### 2026-12-18 — Tag « fantôme » : retour automatique à « Tous »
+- **Décision :** quand les tags sont rechargés, si le `tagId` du filtre n'existe plus dans la liste (son dernier rêve a été supprimé), on le retire des filtres avec `setFilters((f) => …)`.
+- **Pourquoi :** sinon le Journal resterait vide, sans explication, avec un `Picker` qui pointe vers un tag absent. La forme fonctionnelle de `setFilters` évite de mettre `filters` dans les dépendances de l'effet, ce qui le relancerait à chaque changement de filtre (et annulerait l'intérêt de l'effet séparé).
+- **Alternatives écartées :** ne rien faire (zéro code, mais journal vide à rechoisir « Tous » à la main).
+- **Fichiers concernés :** `src/app/(tabs)/journal.tsx`.
+
+### 2026-12-18 — Constante `ALL` pour l'option « Tous » des `Picker`
+- **Décision :** dans `DreamFilters`, l'option « Tous » a la valeur `ALL = 'all'` ; au changement, `ALL` est converti en `undefined` (filtre absent) avant `onChange`.
+- **Pourquoi :** un `Picker` renvoie toujours une valeur, et `type: ''` ou `'all'` serait envoyé à la base comme un vrai filtre. La constante nommée se lit toute seule et sert aux trois `Picker`. Aucun risque de collision : les types et tonalités sont fixés, et l'id d'un tag est un UUID.
+- **Alternatives écartées :** la chaîne vide `''` (rien à déclarer, mais moins explicite : elle peut passer pour un oubli).
+- **Fichiers concernés :** `src/components/DreamFilters.tsx`.

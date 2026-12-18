@@ -12,7 +12,9 @@ import type { Dream, DreamInput, DreamType, Tag, Tone } from '@/types/dream';
 /** Critères de recherche ; un critère absent n'est pas filtré. */
 export type DreamFilters = {
   query?: string; // mots-clés : cherchés dans le récit, les personnages et les tags
-  // À compléter : filtres par type de rêve, par tonalité et par tag.
+  type?: DreamType; // type de rêve ; absent = « Tous »
+  tone?: Tone; // tonalité ; absente = « Toutes »
+  tagId?: string; // identifiant d'un tag ; absent = « Tous »
 };
 
 /** Une ligne de la table `dreams`, avec ses tags agrégés en JSON. */
@@ -120,7 +122,20 @@ export async function searchDreams(
     where.push('d.search_text LIKE ?');
     params.push(`%${word}%`);
   }
-  // À compléter : ajouter une condition par filtre (type, tonalité, tag).
+  // Un filtre actif ajoute une condition ; un filtre absent (« Tous ») n'ajoute rien.
+  if (filters.type) {
+    where.push('d.type = ?');
+    params.push(filters.type);
+  }
+  if (filters.tone) {
+    where.push('d.tone = ?');
+    params.push(filters.tone);
+  }
+  if (filters.tagId) {
+    // Sous-requête (et non un JOIN) : le rêve garde tous ses tags dans le résultat.
+    where.push('d.id IN (SELECT dream_id FROM dream_tags WHERE tag_id = ?)');
+    params.push(filters.tagId);
+  }
 
   const sql = `${SELECT_DREAMS}
     ${where.length ? `WHERE ${where.join(' AND ')}` : ''}
@@ -131,7 +146,18 @@ export async function searchDreams(
   return rows.map(rowToDream);
 }
 
-// À compléter : listTags(db) — les tags utilisés par au moins un rêve, triés par libellé.
+/**
+ * Tags utilisés par au moins un rêve, triés par libellé (pour le filtre par tag).
+ * Le JOIN écarte les tags orphelins ; DISTINCT évite les doublons
+ */
+export async function listTags(db: SQLiteDatabase): Promise<Tag[]> {
+  return db.getAllAsync<Tag>(
+    `SELECT DISTINCT t.id, t.label
+     FROM tags t
+     JOIN dream_tags dt ON dt.tag_id = t.id
+     ORDER BY t.label`,
+  );
+}
 
 export async function getDream(
   db: SQLiteDatabase,
