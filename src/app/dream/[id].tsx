@@ -8,6 +8,7 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { useEffect, useState } from 'react';
 import { Pressable, Text } from 'react-native';
 
+import { BackHeader } from '@/components/BackHeader';
 import { ConfirmModal } from '@/components/ConfirmModal';
 import DreamForm from '@/components/DreamForm';
 import { Screen } from '@/components/Screen';
@@ -37,6 +38,7 @@ export default function DreamSetScreen() {
   if (loading) {
     return (
       <Screen>
+      <BackHeader title="Modifier le rêve" />
         <Text style={{ color: theme.textSecondary, textAlign: 'center', marginTop: 32 }}>
           Chargement…
         </Text>
@@ -46,6 +48,7 @@ export default function DreamSetScreen() {
   if (!dream) {
     return (
       <Screen>
+      <BackHeader title="Modifier le rêve" />
         <Text style={{ color: theme.textSecondary, textAlign: 'center', marginTop: 32 }}>
           Ce rêve semble ne pas exister.
         </Text>
@@ -70,21 +73,24 @@ export default function DreamSetScreen() {
 
   return (
     <Screen>
+      <BackHeader title="Modifier le rêve" />
       <DreamForm
         initialValue={editDream}
         onSubmit={async (input) => {
           await updateDream(db, id, input);
           router.back();
         }}
+        // Dans le même défilement que le formulaire (comme « Nouveau rêve »), pas collé en bas de l'écran.
+        // Ouvre seulement la boîte de confirmation : rien n'est supprimé à ce stade.
+        footer={
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => setConfirmOpen(true)}
+            style={{ height: 44, alignItems: 'center', justifyContent: 'center' }}>
+            <Text style={{ color: theme.error, fontSize: 16, fontWeight: '600' }}>Supprimer ce rêve</Text>
+          </Pressable>
+        }
       />
-
-      {/* Ouvre seulement la boîte de confirmation : rien n'est supprimé à ce stade */}
-      <Pressable
-        accessibilityRole="button"
-        onPress={() => setConfirmOpen(true)}
-        style={{ padding: 16, alignItems: 'center' }}>
-        <Text style={{ color: theme.error, fontWeight: 'bold' }}>Supprimer ce rêve</Text>
-      </Pressable>
 
       <ConfirmModal
         visible={confirmOpen}
