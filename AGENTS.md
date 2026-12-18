@@ -46,7 +46,7 @@ Doc : https://docs.expo.dev/eas/index.md
 
 Application mobile de journal de rêves, projet **individuel noté /20** du cours « Développement Environnement Mobile » (EPSI Bordeaux B2, enseignant Julien Couraud). Données locales sur le téléphone, sans serveur. Le projet prolonge le TD : passage de `kv-store` à une base **SQLite relationnelle**, avec modification, suppression, recherche et filtres.
 
-**Avant toute tâche, lis `docs/EVALUATION.md` (consignes, barème, checklist) et `docs/CURRENTS.md` (état, reprise).** Rappelle proactivement à Yann toute consigne oubliée ou non respectée, et passe la checklist de la section 8 d'EVALUATION.md avant chaque rendu ou fin de session.
+**Avant toute tâche, lis [docs/EVALUATION.md](docs/EVALUATION.md) (consignes, barème, checklist) et [docs/CURRENTS.md](docs/CURRENTS.md) (état, reprise).** Rappelle proactivement à Yann toute consigne oubliée ou non respectée, et passe la checklist de la section 10 d'EVALUATION.md avant chaque rendu ou fin de session.
 
 - Stack : Expo SDK 58, React Native 0.88, React 19, Expo Router (`src/app/`), TypeScript, `expo-sqlite`, `expo-crypto`, React Compiler et typed routes activés.
 - Langue : interface et commentaires en français. Alias d'import : `@/` = `src/`.
@@ -62,25 +62,33 @@ Application mobile de journal de rêves, projet **individuel noté /20** du cour
 - Éliminatoire : l'app doit démarrer après `npm install` + `npx expo start`.
 - Rendu : dépôt Git + README (rapport) + captures dans `docs/captures/`, envoi par e-mail (détails dans EVALUATION.md).
 
+### Méthode de travail (apprentissage)
+Yann doit comprendre ce qui est fait : le guider et l'aider, pas faire à sa place.
+1. Expliquer l'étape avant de coder.
+2. Laisser Yann proposer son approche.
+3. Coder par petits morceaux et les expliquer. Yann peut aussi écrire lui-même (répartition à ajuster avec lui).
+   **Choix techniques : c'est Yann qui décide.** Quand il y a un choix à faire (approche, bibliothèque, structure, comportement), présenter les options avec leurs avantages et inconvénients, donner une recommandation si utile, puis attendre sa décision avant de coder. Ne jamais trancher à sa place.
+4. Noter chaque nouveau choix technique dans [docs/CHOIX_TECHNIQUES.md](docs/CHOIX_TECHNIQUES.md) (date, décision, raison, alternatives, fichiers).
+
 ### Structure
 Actuelle :
-- `src/app/` : routes. `_layout.tsx` racine ; `(tabs)/index.tsx` (nouveau rêve), `(tabs)/journal.tsx` (liste).
-- `src/components/` : `DreamForm`, `DreamList`, `DateField` (+ `.web.tsx`), `Screen`.
-- `src/storage/dream-storage.ts` : ancien stockage kv-store (**à supprimer** une fois SQLite branché).
+- `src/app/` : routes. `_layout.tsx` racine ; `(tabs)/index.tsx` (accueil), `(tabs)/new.tsx` (nouveau rêve), `(tabs)/journal.tsx` (liste).
+- `src/components/` : `DreamForm`, `DreamList`, `DreamCard` (carte d'un rêve), `DreamFilters`, `DateField` (+ `.web.tsx`), `Screen`, `ScreenTitle` (titre d'écran), `BackHeader` (en-tête avec retour), `ConfirmModal` (confirmation de suppression).
+- `src/data/` : `database.ts` (schéma, migrations) et `dream-repository.ts` (tout le SQL). L'ancien `src/storage/dream-storage.ts` (kv-store) est supprimé.
 - `src/types/dream.ts` : modèle `Dream`, `DreamInput`. `src/lib/text.ts` : texte et dates. `src/constants/theme.ts`, `src/hooks/` : thème.
 
-À ajouter (fournis par l'enseignant ou à écrire) : `src/data/database.ts` (schéma, migrations), `src/data/dream-repository.ts`, `src/components/DreamFilters.tsx`, `src/app/dream/[id].tsx`.
-
 ### Documentation (dossier `docs/`) — à lire pour te repérer
-- `docs/EVALUATION.md` : consignes complètes du projet évalué (cahier des charges, bonus, livrables, barème, règles de travail, **checklist de suivi**). Référence de ce qu'il faut livrer ; cocher la checklist au fil de l'avancement.
-- `docs/CURRENTS.md` : état courant : fait, en cours, à faire, comment reprendre. À lire en début de session, à mettre à jour en fin de session.
+- [docs/EVALUATION.md](docs/EVALUATION.md) : consignes complètes du projet évalué (cahier des charges, bonus, livrables, barème, règles de travail, **checklist de suivi**). Référence de ce qu'il faut livrer ; cocher la checklist au fil de l'avancement.
+- [docs/CHOIX_TECHNIQUES.md](docs/CHOIX_TECHNIQUES.md) : tous les choix techniques et leurs raisons.
+- [docs/CURRENTS.md](docs/CURRENTS.md) : état courant : fait, en cours, à faire, comment reprendre. À lire en début de session, à mettre à jour en fin de session.
 - `AGENTS.md` (ce fichier, à la racine car les outils le chargent automatiquement) : règles et infos générales.
 - `docs/captures/` : captures d'écran intégrées au README (rendu).
-- `README.md` (racine) : le rapport noté ; mis à jour automatiquement à chaque étape fonctionnelle (voir règle ci-dessous).
+- [docs/MAQUETTE_CLAUDE_DESIGN.md](docs/MAQUETTE_CLAUDE_DESIGN.md) : brief détaillé (écrans, données, style, contraintes) à fournir à Claude Design pour générer la maquette de l'app.
+- [README.md](README.md) (racine) : le rapport noté ; mis à jour automatiquement à chaque étape fonctionnelle (voir règle ci-dessous).
 
 Règle : tout nouveau fichier `.md` de documentation va dans `docs/` et doit être décrit ici.
 
 ### Mise à jour automatique du README
-Le `README.md` à la racine est le **rapport noté** (2 pts). Mets-le à jour **automatiquement, sans qu'on te le demande**, après chaque modification qui aboutit à un résultat fonctionnel ou à une étape du projet (fonctionnalité branchée, fichier fourni intégré, bonus terminé…). Respecte les consignes de `docs/EVALUATION.md` (section 5) : 
+Le `README.md` à la racine est le **rapport noté** (2 pts). Mets-le à jour **automatiquement, sans qu'on te le demande**, après chaque modification qui aboutit à un résultat fonctionnel ou à une étape du projet (fonctionnalité branchée, fichier fourni intégré, bonus terminé…). Respecte les consignes de `docs/EVALUATION.md` (section 2) : 
 1. **Lancement** (prérequis, commandes) ; 2. **Structure et architecture** (dossiers, rôle de chaque partie, schéma de la base) ; 3. **Choix de conception et fonctionnalités** (obligatoires, bonus, justifications, difficultés) ; 4. **Captures** dans `docs/captures/`, intégrées au README (formulaire, Journal, filtres, modification, suppression, chaque bonus, clair et sombre).
 Tiens à jour le tableau « État d'avancement ». N'invente rien : ne marque « fait » que ce qui fonctionne et a été vérifié. Mets aussi à jour `docs/CURRENTS.md` et la checklist d'`EVALUATION.md` au même moment. Rédige en français.

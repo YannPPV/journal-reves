@@ -1,36 +1,29 @@
 # CURRENTS.md — État du projet et reprise
 
-Dernière mise à jour : 2026-12-09 · Consignes complètes : `docs/EVALUATION.md` (checklist section 8)
+Dernière mise à jour : 2026-12-18 · Consignes : [EVALUATION.md](EVALUATION.md) (checklist section 10) · Choix : [CHOIX_TECHNIQUES.md](CHOIX_TECHNIQUES.md)
+
+**Date limite : dimanche 20 décembre 2026, 23h59.**
+
+## État
+- **Fonctionnalités obligatoires terminées et testées sur téléphone (Expo Go)** : stockage SQLite (étape 1), modification et suppression avec confirmation (étape 2), recherche et filtres type / tonalité / tag (étape 3).
+- **Refonte graphique terminée** (branche `design`, mergée dans `dev`) : palette clair/sombre, onglet Accueil, Journal en frise, formulaire, écran Modifier, boîte de suppression, barre d'onglets. Les champs texte du formulaire sont des `TextInput` React Native (commit `bb177dd`).
+- **Bonus** : un seul réalisé, « Interface et ergonomie ». **Décision de Yann (2026-12-18) : pas de second bonus.** Il en faudrait deux pour la note maximale ; le rendu se fait avec un seul.
+- **README** : rédigé en entier (lancement, structure, schéma de la base, choix, difficultés, captures).
+- **Captures** : les 12 sont dans `docs/captures/` et intégrées au README (6 écrans, clair et sombre, prises sur téléphone le 2026-12-18).
+- `tsc` et lint sans erreur (2026-12-18). Aucun SQL dans les écrans.
+
+## Reste à faire
+1. Commiter README, docs et captures sur `dev`.
+2. Merger `dev` dans `master` (`master` est en retard de ~20 commits : l'enseignant verrait un dépôt vide de SQLite) et pousser.
+3. Test de clone propre : `git clone` dans un dossier neuf, `npm install`, `npx expo start`.
+4. Mail à julien.couraud@reseau-cd.net, objet `[B2DEV - DevMobile] NOM Prénom`, avec le lien du dépôt, avant dimanche 23h59.
 
 ## Reprendre le projet
 1. `npm install` puis `npx expo start`, test avec Expo Go sur appareil réel.
-2. Relire `docs/EVALUATION.md` (barème et checklist), puis la section « À faire ».
+2. Relire [EVALUATION.md](EVALUATION.md) (barème et checklist).
 3. Avant chaque commit : `npx tsc --noEmit` et `npx expo lint`.
-
-## Fait (socle du TD)
-- Expo SDK 58 + Expo Router, onglets natifs « Nouveau rêve » / « Journal ».
-- Modèle `Dream` (type, tonalité, clarté, personnages, tags), `DreamForm`, `DateField`, `DreamList`, thème clair/sombre.
-- Stockage actuel : `expo-sqlite/kv-store` (`src/storage/dream-storage.ts`) — à remplacer.
-
-## En cours
-- **Ajout du premier fichier fourni : `src/data/database.ts`** (schéma SQLite + migrations, fichier complet). Les 4 fichiers fournis sont ajoutés au fur et à mesure (les ajouts ne cassent pas l'app tant que les écrans ne sont pas branchés).
-
-## À faire (ordre conseillé, points du barème)
-**0. Socle**
-- [x] `tsc` et `lint` sans erreur au départ (vérifié par Yann, 2026-12-09).
-- [ ] `src/data/database.ts` (en cours)
-- [ ] `src/data/dream-repository.ts` (partiel, à compléter)
-- [ ] `src/components/DreamFilters.tsx` (partiel, à compléter)
-- [ ] `src/app/_layout.tsx` (version fournie, SQLiteProvider)
-
-**1. Stockage SQLite (3 pts)** — `_layout.tsx` fourni (SQLiteProvider) ; Nouveau rêve → `createDream` ; Journal → `searchDreams` ; supprimer `dream-storage.ts`.
-
-**2. Modification / suppression (4 pts)** — écrire `updateDream`, `deleteDream`, `dreamToInput` ; créer `src/app/dream/[id].tsx` ; `onPressDream` dans le Journal ; déclarer l'écran dans `_layout.tsx` ; suppression avec confirmation compatible web.
-
-**3. Recherche et filtres (3 pts)** — `DreamFilters` dans le Journal ; filtres type, tonalité, tag (`listTags` + `tagId` en sous-requête), option « Tous ».
-
-**4. Transversal / rendu** — code commenté, clair/sombre, test Expo Go, 2 bonus aboutis (3 pts), README-rapport (lancement, architecture + schéma de la base, choix, difficultés), captures dans `docs/captures/`, confirmer la date limite (non renseignée), envoi e-mail `[B2DEV - DevMobile] NOM Prénom`.
 
 ## Points d'attention
 - Les rêves du TD (kv-store) ne sont pas migrés : le journal repart vide, c'est normal.
-- Le README actuel est celui par défaut d'Expo : à réécrire (c'est le rapport noté, 2 pts).
+- Section « Mes choix » de `CHOIX_TECHNIQUES.md` : seulement les décisions de Yann, pas les éléments fournis par le sujet.
+

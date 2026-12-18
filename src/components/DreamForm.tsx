@@ -11,11 +11,16 @@ import {
   Row,
   Slider,
   Text,
-  TextInput,
-  useNativeState,
 } from '@expo/ui';
-import { useState } from 'react';
-import { ScrollView, StyleSheet } from 'react-native';
+import { type ReactNode, useState } from 'react';
+import {
+  KeyboardAvoidingView,
+  ScrollView,
+  StyleSheet,
+  Text as RNText,
+  TextInput as RNTextInput,
+  View,
+} from 'react-native';
 
 import { DateField } from '@/components/DateField';
 import { useTheme } from '@/hooks/use-theme';
@@ -36,21 +41,43 @@ type Props = {
   submitLabel?: string;
   /** Appelé avec les données validées. Le formulaire attend la fin de l'enregistrement. */
   onSubmit: (input: DreamInput) => Promise<void>;
+  /** Contenu ajouté sous le bouton, dans le même défilement (ex. « Supprimer ce rêve »). */
+  footer?: ReactNode;
 };
 
 export default function DreamForm({
   initialValue = emptyDreamInput(),
   submitLabel = 'Enregistrer',
   onSubmit,
+  footer,
 }: Props) {
   const theme = useTheme();
 
-  // Les champs texte d'Expo UI utilisent un « état natif » créé avec useNativeState.
-  const text = useNativeState(initialValue.text);
-  const characters = useNativeState(initialValue.characters.join(', '));
-  const tags = useNativeState(initialValue.tags.join(', '));
+  // Styles de la maquette : champs et lignes en « cartes » (fond carte, bordure fine, coins arrondis).
+  const card = {
+    width: '100%',
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: theme.border,
+    backgroundColor: theme.backgroundElement,
+  } as const;
+  const inputStyle = {
+    ...card,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    fontSize: 16,
+    color: theme.text,
+  } as const;
+  const rowStyle = { ...card, height: 48, paddingHorizontal: 14 } as const;
+  const labelStyle = { fontSize: 15, color: theme.text } as const;
 
-  // Les autres champs utilisent un useState classique.
+  // Les champs texte sont des TextInput React Native (vraies vues RN : ils défilent et
+  // réagissent au clavier normalement). Leur valeur est un useState classique.
+  const [text, setText] = useState(initialValue.text);
+  const [characters, setCharacters] = useState(initialValue.characters.join(', '));
+  const [tags, setTags] = useState(initialValue.tags.join(', '));
+
+  // Les autres champs : useState classique aussi.
   const [dreamDate, setDreamDate] = useState(initialValue.dreamDate);
   const [type, setType] = useState<DreamType>(initialValue.type);
   const [tone, setTone] = useState<Tone>(initialValue.tone);
@@ -61,9 +88,9 @@ export default function DreamForm({
 
   const reset = () => {
     const empty = emptyDreamInput();
-    text.set(empty.text);
-    characters.set('');
-    tags.set('');
+    setText(empty.text);
+    setCharacters('');
+    setTags('');
     setDreamDate(empty.dreamDate);
     setType(empty.type);
     setTone(empty.tone);
@@ -72,13 +99,13 @@ export default function DreamForm({
 
   const handleSubmit = async () => {
     const input: DreamInput = {
-      text: text.get().trim(),
+      text: text.trim(),
       dreamDate,
       type,
       tone,
       clarity,
-      characters: splitList(characters.get()),
-      tags: splitList(tags.get()),
+      characters: splitList(characters),
+      tags: splitList(tags),
     };
 
     // Validation simple avant l'enregistrement
@@ -99,28 +126,35 @@ export default function DreamForm({
   };
 
   return (
-    <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-      <Host matchContents={{ vertical: true }} colorScheme={theme.scheme} style={{ width: '100%' }}>
-        <Column spacing={12} style={{ width: '100%' }}>
-          <Text textStyle={{ fontWeight: 'bold' }}>Récit</Text>
-          <TextInput
-            value={text}
-            placeholder="Je me trouvais dans…"
-            accessibilityLabel="Récit du rêve"
-            multiline
-            numberOfLines={5}
-            style={{ width: '100%' }}
-          />
-        </Column>
-      </Host>
+    // KeyboardAvoidingView : réduit la zone visible quand le clavier s'ouvre, pour que les
+    // champs du bas (Personnages, Tags) restent visibles pendant la saisie.
+    <KeyboardAvoidingView style={styles.flex} behavior="padding">
+    <ScrollView
+      contentContainerStyle={styles.content}
+      keyboardShouldPersistTaps="handled">
+      <View style={{ gap: 12 }}>
+        <RNText style={{ fontSize: 16, fontWeight: 'bold', color: theme.text }}>Récit</RNText>
+        <RNTextInput
+          value={text}
+          onChangeText={setText}
+          placeholder="Je me trouvais dans…"
+          placeholderTextColor={theme.textSecondary}
+          accessibilityLabel="Récit du rêve"
+          multiline
+          textAlignVertical="top"
+          style={[inputStyle, styles.recit]} // hauteur fixe : un long récit défile dans le champ
+        />
+      </View>
 
       {/* Le sélecteur de date gère son propre Host (voir DateField.tsx). */}
       <DateField value={dreamDate} onChange={setDreamDate} />
 
-      <Host matchContents={{ vertical: true }} colorScheme={theme.scheme} style={{ width: '100%' }}>
+      <Host matchContents={{ vertical: true }} colorScheme={theme.scheme}
+        seedColor={theme.accent}
+        style={{ width: '100%' }}>
         <Column spacing={16} style={{ width: '100%' }}>
-          <Row alignment="center" spacing={12}>
-            <Text>Type</Text>
+          <Row alignment="center" spacing={12} style={rowStyle}>
+            <Text textStyle={labelStyle}>Type</Text>
             <Picker selectedValue={type} onValueChange={setType} accessibilityLabel="Type de rêve">
               {DREAM_TYPES.map((value) => (
                 <Picker.Item key={value} label={DREAM_TYPE_LABELS[value]} value={value} />
@@ -128,8 +162,8 @@ export default function DreamForm({
             </Picker>
           </Row>
 
-          <Row alignment="center" spacing={12}>
-            <Text>Tonalité</Text>
+          <Row alignment="center" spacing={12} style={rowStyle}>
+            <Text textStyle={labelStyle}>Tonalité</Text>
             <Picker selectedValue={tone} onValueChange={setTone} accessibilityLabel="Tonalité">
               {TONES.map((value) => (
                 <Picker.Item key={value} label={TONE_LABELS[value]} value={value} />
@@ -138,7 +172,7 @@ export default function DreamForm({
           </Row>
 
           <Column spacing={4}>
-            <Text>{`Clarté : ${clarity} / 5`}</Text>
+            <Text textStyle={{ fontSize: 15, fontWeight: '600', color: theme.text }}>{`Clarté : ${clarity} / 5`}</Text>
             <Slider
               value={clarity}
               min={1}
@@ -148,33 +182,52 @@ export default function DreamForm({
             />
           </Column>
 
-          <TextInput
-            value={characters}
-            placeholder="Personnages (séparés par des virgules)"
-            accessibilityLabel="Personnages"
-            style={{ width: '100%' }}
-          />
-          <TextInput
-            value={tags}
-            placeholder="Tags : vol, océan, école… (au moins 2)"
-            accessibilityLabel="Tags"
-            autoCapitalize="none"
-            style={{ width: '100%' }}
-          />
+        </Column>
+      </Host>
 
-          {error ? <Text textStyle={{ color: theme.error }}>{error}</Text> : null}
+      {/* Personnages et Tags : champs React Native, hors des Host natifs. */}
+      <RNTextInput
+        value={characters}
+        onChangeText={setCharacters}
+        placeholder="Personnages (séparés par des virgules)"
+        placeholderTextColor={theme.textSecondary}
+        accessibilityLabel="Personnages"
+        style={[inputStyle, styles.champ]}
+      />
+      <RNTextInput
+        value={tags}
+        onChangeText={setTags}
+        placeholder="Tags : vol, océan, école… (au moins 2)"
+        placeholderTextColor={theme.textSecondary}
+        accessibilityLabel="Tags"
+        autoCapitalize="none"
+        style={[inputStyle, styles.champ]}
+      />
+
+      <Host matchContents={{ vertical: true }} colorScheme={theme.scheme}
+        seedColor={theme.accent}
+        style={{ width: '100%' }}>
+        <Column spacing={16} style={{ width: '100%' }}>
+          {error ? <Text textStyle={{ fontSize: 14, color: theme.error }}>{error}</Text> : null}
 
           <Button
             label={saving ? 'Enregistrement…' : submitLabel}
             onPress={handleSubmit}
             disabled={saving}
+            style={{ width: '100%', height: 52, borderRadius: 26 }}
           />
         </Column>
       </Host>
+
+      {footer}
     </ScrollView>
+    </KeyboardAvoidingView>
   );
 }
 
 const styles = StyleSheet.create({
+  flex: { flex: 1 },
+  recit: { height: 140 },
+  champ: { minHeight: 48 },
   content: { padding: 16, gap: 16 },
 });
