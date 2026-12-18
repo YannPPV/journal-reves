@@ -44,3 +44,16 @@ export function formatDate(iso: string): string {
     year: 'numeric',
   });
 }
+
+/**
+ * Découpe une date ISO en trois morceaux pour la colonne de la frise du Journal :
+ * « 2026-12-02 » → { weekday: 'mer.', day: '2', month: 'déc.' }
+ */
+export function formatDateParts(iso: string): { weekday: string; day: string; month: string } {
+  const date = new Date(iso);
+  return {
+    weekday: date.toLocaleDateString('fr-FR', { weekday: 'short' }),
+    day: date.toLocaleDateString('fr-FR', { day: 'numeric' }),
+    month: date.toLocaleDateString('fr-FR', { month: 'short' }),
+  };
+}
