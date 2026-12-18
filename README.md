@@ -86,6 +86,7 @@ src/
 ### Difficultés rencontrées
 
 - **Boîte de confirmation qui se ferme quand on clique dessus** (suppression) : le voile sombre ferme la boîte au clic, et la carte est à l'intérieur. Mon premier essai sans `onPress` sur la carte ne fonctionnait pas, et je ne comprenais pas pourquoi. J'ai compris que le toucher remonte au parent cliquable : la carte doit elle aussi être un `Pressable` (avec un `onPress` vide) pour garder le clic pour elle.
+- **Champs du formulaire cachés par le clavier, puis qui chevauchent la date en défilant** : avec le clavier ouvert, les champs du bas (Personnages, Tags) étaient recouverts ; j'ai entouré le `ScrollView` d'un `KeyboardAvoidingView`. En défilant ensuite, le champ Récit (un `Host` natif d'Expo UI) restait collé à l'écran et passait sur la date au lieu de défiler avec la page. Fixer la hauteur du `Host` n'a rien changé. Chaque `Host` est une vue native placée dans un `ScrollView` React Native, et leurs positions ne restent pas toujours synchronisées. Solution choisie : Récit, Personnages et Tags utilisent le `TextInput` de React Native (état en `useState`), et Expo UI reste pour `Picker`, `Slider` et `Button`.
 
 *À compléter au fil du projet.*
 
