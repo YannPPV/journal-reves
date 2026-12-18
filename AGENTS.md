@@ -67,12 +67,13 @@ Yann doit comprendre ce qui est fait : le guider et l'aider, pas faire à sa pla
 1. Expliquer l'étape avant de coder.
 2. Laisser Yann proposer son approche.
 3. Coder par petits morceaux et les expliquer. Yann peut aussi écrire lui-même (répartition à ajuster avec lui).
+   **Choix techniques : c'est Yann qui décide.** Quand il y a un choix à faire (approche, bibliothèque, structure, comportement), présenter les options avec leurs avantages et inconvénients, donner une recommandation si utile, puis attendre sa décision avant de coder. Ne jamais trancher à sa place.
 4. Noter chaque nouveau choix technique dans [docs/CHOIX_TECHNIQUES.md](docs/CHOIX_TECHNIQUES.md) (date, décision, raison, alternatives, fichiers).
 
 ### Structure
 Actuelle :
 - `src/app/` : routes. `_layout.tsx` racine ; `(tabs)/index.tsx` (nouveau rêve), `(tabs)/journal.tsx` (liste).
-- `src/components/` : `DreamForm`, `DreamList`, `DateField` (+ `.web.tsx`), `Screen`.
+- `src/components/` : `DreamForm`, `DreamList`, `DateField` (+ `.web.tsx`), `Screen`, `ConfirmModal` (confirmation de suppression).
 - `src/data/` : `database.ts` (schéma, migrations) et `dream-repository.ts` (tout le SQL). L'ancien `src/storage/dream-storage.ts` (kv-store) est supprimé.
 - `src/types/dream.ts` : modèle `Dream`, `DreamInput`. `src/lib/text.ts` : texte et dates. `src/constants/theme.ts`, `src/hooks/` : thème.
 

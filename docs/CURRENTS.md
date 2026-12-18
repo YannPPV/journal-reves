@@ -1,12 +1,20 @@
 # CURRENTS.md — État du projet et reprise
 
-Dernière mise à jour : 2026-12-17 (étape 1 terminée : écrans branchés sur SQLite, testée sur téléphone) · Consignes complètes : `docs/EVALUATION.md` (checklist section 10) · Choix : `docs/CHOIX_TECHNIQUES.md`
+Dernière mise à jour : 2026-12-18 (étapes 1 et 2 terminées et testées sur téléphone ; prochaine étape : recherche et filtres) · Consignes complètes : `docs/EVALUATION.md` (checklist section 10) · Choix : `docs/CHOIX_TECHNIQUES.md`
 
 **Date limite : dimanche 20 décembre 2026, 23h59.**
 
 ## Prochaine séance
-- Étape 1 terminée et testée. Captures (`docs/captures/`, clair et sombre) : à faire à la fin, en une seule séance.
-- Étape 2 : `updateDream`, `deleteDream`, `dreamToInput`, écran `dream/[id].tsx`.
+- **Branche courante : `feat/edit-delete`** (créée après le merge de la PR #1 `feat/sqlite` dans `master`).
+- Étape 1 terminée, testée sur téléphone et mergée. Captures (`docs/captures/`, clair et sombre) : à faire à la fin, en une seule séance.
+- **Étape 2, fait (2026-12-17)** dans `dream-repository.ts`, écrit par Yann : `updateDream` (transaction : `UPDATE` + `linkTags`), `deleteDream` (un seul `DELETE`, cascade sur `dream_tags`, sans transaction : choix noté), `dreamToInput` (`tags` : `Tag[]` → `string[]` avec `.map`). `tsc` et lint sans erreur.
+- **Étape 2, écran de modification écrit (2026-12-17)** : `src/app/dream/[id].tsx` (`useLocalSearchParams`, `getDream` dans un `useEffect`, états `loading` / introuvable / formulaire, `DreamForm` pré-rempli avec `dreamToInput`, `updateDream` puis `router.back()`), `onPressDream` branché dans le Journal (`router.push` vers `/dream/[id]`), écran déclaré dans `_layout.tsx`. `tsc` et lint sans erreur ; **pas encore testé sur téléphone**.
+- **Étape 2, suppression écrite (2026-12-18)** : `src/components/ConfirmModal.tsx` (boîte de confirmation basée sur `Modal`, générique) et bouton « Supprimer ce rêve » dans `dream/[id].tsx` (`deleteDream` puis `router.back()`). `tsc` et lint sans erreur.
+- **Étape 2 terminée (2026-12-18)** : modification et suppression testées sur téléphone avec Expo Go, elles fonctionnent. Captures (modification, suppression, clair et sombre) à faire en fin de projet.
+- **Étape suivante : 3, recherche et filtres** (`DreamFilters.tsx` à récupérer sur la page Notion, `listTags`, filtres type / tonalité / tag dans `searchDreams`).
+- **Choix notés (2026-12-17)** : état `loading` séparé de `dream`, `router.back()` après enregistrement (« Mes choix ») ; réutilisation de `DreamForm` (imposée par le sujet, tableau des choix imposés). Choix de la suppression notés le 2026-12-18 (`Modal`, `router.back()`).
+- **Mes choix à noter** (`CHOIX_TECHNIQUES.md`, « Mes choix ») : seulement les décisions de Yann (réutilisation de `DreamForm`). Ne pas y mettre les éléments fournis par le sujet (repository, `useSQLiteContext()`, `useFocusEffect`).
+- **Difficultés du README** : section volontairement vide, à remplir seulement avec ce que Yann a réellement rencontré.
 - Bonus mis de côté pour le moment (3 pts au barème) : à rediscuter après les trois fonctionnalités obligatoires.
 - Yann doit récupérer `DreamFilters.tsx` sur la page Notion du sujet.
 
@@ -27,13 +35,13 @@ Dernière mise à jour : 2026-12-17 (étape 1 terminée : écrans branchés sur 
 - Ces ajouts ne cassent pas l'app tant que les écrans ne sont pas branchés. Commités ; `tsc` et `lint` non relancés depuis ces ajouts.
 
 ## En cours
-- Rien en cours : l'étape 1 (stockage SQLite) est terminée et testée. `DreamFilters.tsx` n'est pas encore ajouté (étape 3).
+- Rien en cours : les étapes 1 (stockage SQLite) et 2 (modification, suppression) sont terminées et testées. `DreamFilters.tsx` n'est pas encore ajouté (étape 3).
 
 ## À faire (ordre conseillé, points du barème)
 **0. Socle**
 - [x] `tsc` et `lint` sans erreur au départ (vérifié par Yann, 2026-12-09).
 - [x] `src/data/database.ts`
-- [~] `src/data/dream-repository.ts` (ajouté, partiel : reste à compléter)
+- [~] `src/data/dream-repository.ts` (modification, suppression, `dreamToInput` écrites ; restent `listTags` et les filtres, étape 3)
 - [ ] `src/components/DreamFilters.tsx` (à ajouter, partiel, à compléter)
 - [x] `src/app/_layout.tsx` (version fournie, SQLiteProvider ; écran `dream/[id]` à déclarer plus tard)
 
@@ -45,7 +53,13 @@ Dernière mise à jour : 2026-12-17 (étape 1 terminée : écrans branchés sur 
 - [x] Test Expo Go (2026-12-17) : les rêves restent après fermeture de l'app ; « VOL » puis « Vol » = un seul tag (libellé du premier saisi).
 - Critère déjà respecté : aucun SQL dans les écrans.
 
-**2. Modification / suppression (4 pts)** — écrire `updateDream`, `deleteDream`, `dreamToInput` ; créer `src/app/dream/[id].tsx` ; `onPressDream` dans le Journal ; déclarer l'écran dans `_layout.tsx` ; suppression avec confirmation compatible web.
+**2. Modification / suppression (4 pts)**
+- [x] `updateDream`, `deleteDream`, `dreamToInput` écrites et testées dans l'app (2026-12-18).
+- [x] Créer `src/app/dream/[id].tsx` (réutilise `DreamForm`) : écrit et testé sur téléphone.
+- [x] `onPressDream` dans le Journal.
+- [x] Déclarer l'écran dans `_layout.tsx`.
+- [x] Suppression avec confirmation compatible web (`ConfirmModal`) : écrite et testée sur téléphone.
+- [x] Test Expo Go : modifier (avec tags) et supprimer (2026-12-18).
 
 **3. Recherche et filtres (3 pts)** — `DreamFilters` dans le Journal ; filtres type, tonalité, tag (`listTags` + `tagId` en sous-requête), option « Tous ».
 

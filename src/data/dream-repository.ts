@@ -4,7 +4,7 @@
 // Fichier fourni partiellement : les parties « À compléter » sont à écrire.
 
 import { randomUUID } from 'expo-crypto';
-import type { SQLiteDatabase } from 'expo-sqlite';
+import { SQLiteDatabase } from 'expo-sqlite';
 
 import { normalizeLabel } from '@/lib/text';
 import type { Dream, DreamInput, DreamType, Tag, Tone } from '@/types/dream';
@@ -49,14 +49,19 @@ function rowToDream(row: DreamRow): Dream {
 
 /** Texte « à plat » utilisé par la recherche par mots-clés. */
 function buildSearchText(input: DreamInput): string {
-  return normalizeLabel([input.text, ...input.characters, ...input.tags].join(' '));
+  return normalizeLabel(
+    [input.text, ...input.characters, ...input.tags].join(' '),
+  );
 }
 
 /**
  * Retrouve ou crée chaque tag. La colonne `normalized` est UNIQUE :
  * c'est la base de données qui garantit qu'un même tag n'existe qu'une fois.
  */
-async function findOrCreateTags(db: SQLiteDatabase, labels: string[]): Promise<Tag[]> {
+async function findOrCreateTags(
+  db: SQLiteDatabase,
+  labels: string[],
+): Promise<Tag[]> {
   const tags: Tag[] = [];
   for (const label of labels) {
     const normalized = normalizeLabel(label);
@@ -78,10 +83,18 @@ async function findOrCreateTags(db: SQLiteDatabase, labels: string[]): Promise<T
   return tags;
 }
 
-async function linkTags(db: SQLiteDatabase, dreamId: string, labels: string[]): Promise<void> {
+async function linkTags(
+  db: SQLiteDatabase,
+  dreamId: string,
+  labels: string[],
+): Promise<void> {
   await db.runAsync('DELETE FROM dream_tags WHERE dream_id = ?', dreamId);
   for (const tag of await findOrCreateTags(db, labels)) {
-    await db.runAsync('INSERT INTO dream_tags (dream_id, tag_id) VALUES (?, ?)', dreamId, tag.id);
+    await db.runAsync(
+      'INSERT INTO dream_tags (dream_id, tag_id) VALUES (?, ?)',
+      dreamId,
+      tag.id,
+    );
   }
 }
 
@@ -93,12 +106,17 @@ const SELECT_DREAMS = `
   LEFT JOIN tags t ON t.id = dt.tag_id`;
 
 /** Recherche les rêves selon les filtres, du plus récent au plus ancien. */
-export async function searchDreams(db: SQLiteDatabase, filters: DreamFilters = {}): Promise<Dream[]> {
+export async function searchDreams(
+  db: SQLiteDatabase,
+  filters: DreamFilters = {},
+): Promise<Dream[]> {
   const where: string[] = [];
   const params: string[] = [];
 
   // Chaque mot saisi doit apparaître (ET logique), sans tenir compte des accents
-  for (const word of normalizeLabel(filters.query ?? '').split(' ').filter(Boolean)) {
+  for (const word of normalizeLabel(filters.query ?? '')
+    .split(' ')
+    .filter(Boolean)) {
     where.push('d.search_text LIKE ?');
     params.push(`%${word}%`);
   }
@@ -115,12 +133,21 @@ export async function searchDreams(db: SQLiteDatabase, filters: DreamFilters = {
 
 // À compléter : listTags(db) — les tags utilisés par au moins un rêve, triés par libellé.
 
-export async function getDream(db: SQLiteDatabase, id: string): Promise<Dream | null> {
-  const row = await db.getFirstAsync<DreamRow>(`${SELECT_DREAMS} WHERE d.id = ? GROUP BY d.id`, id);
+export async function getDream(
+  db: SQLiteDatabase,
+  id: string,
+): Promise<Dream | null> {
+  const row = await db.getFirstAsync<DreamRow>(
+    `${SELECT_DREAMS} WHERE d.id = ? GROUP BY d.id`,
+    id,
+  );
   return row ? rowToDream(row) : null;
 }
 
-export async function createDream(db: SQLiteDatabase, input: DreamInput): Promise<string> {
+export async function createDream(
+  db: SQLiteDatabase,
+  input: DreamInput,
+): Promise<string> {
   const id = randomUUID();
   const now = new Date().toISOString();
   // Transaction : soit tout est enregistré (rêve + tags), soit rien.
@@ -144,7 +171,50 @@ export async function createDream(db: SQLiteDatabase, input: DreamInput): Promis
   return id;
 }
 
-// À compléter :
-// - updateDream(db, id, input) : modifie un rêve et ses tags (dans une transaction) ;
-// - deleteDream(db, id) : supprime un rêve ;
-// - dreamToInput(dream) : convertit un Dream en DreamInput pour pré-remplir le formulaire.
+export async function updateDream(
+  db: SQLiteDatabase,
+  id: string,
+  input: DreamInput,
+): Promise<void> {
+  await db.withTransactionAsync(async () => {
+    await db.runAsync(
+      `UPDATE dreams
+       SET text = ?, dream_date = ?, type = ?, tone = ?, clarity = ?,
+           characters = ?, search_text = ?, updated_at = ?
+       WHERE id = ?`,
+      input.text,
+      input.dreamDate,
+      input.type,
+      input.tone,
+      input.clarity,
+      JSON.stringify(input.characters),
+      buildSearchText(input), // recalculé, sinon la recherche verrait l'ancien texte
+      new Date().toISOString(),
+      id,
+    );
+    await linkTags(db, id, input.tags); // supprime les anciens liens, recrée les nouveaux
+  });
+}
+
+
+export async function deleteDream(
+  db: SQLiteDatabase,
+  id: string,
+): Promise<void> {
+  await db.runAsync('DELETE FROM dreams WHERE id = ?', id);
+}
+
+// convertit un rêve lu en base en valeur de formulaire.
+export function dreamToInput(dream : Dream) : DreamInput{
+  const tags = dream.tags.map((tag) => tag.label)
+  return {
+    text : dream.text,
+    dreamDate : dream.dreamDate,
+    type : dream.type,
+    tone : dream.tone,
+    clarity : dream.clarity,
+    characters : dream.characters,
+    tags : tags
+  }  
+}
+

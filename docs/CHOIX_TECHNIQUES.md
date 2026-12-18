@@ -20,6 +20,8 @@ Ils ne viennent pas de moi, mais je dois savoir les expliquer.
 | Colonne `search_text` normalisée | Recherche sans accents ni casse | Normaliser chaque rêve à chaque recherche | `database.ts`, `dream-repository.ts` |
 | Personnages stockés en JSON | Liste simple, sans table ni filtre dédiés | Une table `characters` | `database.ts` |
 | Migrations avec `PRAGMA user_version` | Faire évoluer le schéma sans perdre les données | Recréer la base | `database.ts` |
+| `DreamForm` réutilisé pour la modification (`initialValue`, `submitLabel`) et `onPressDream` dans `DreamList` | Un seul formulaire pour créer et modifier ; la liste reste indépendante de la navigation. Demandé par le sujet (section 7.2) | Un second formulaire dédié à la modification | `DreamForm.tsx`, `DreamList.tsx`, `src/app/dream/[id].tsx` |
+| Écrans branchés avec `useSQLiteContext()`, `db` passé en premier paramètre au repository | Un hook ne s'appelle que dans un composant ; le repository reste de simples fonctions. Imposé par la signature des fonctions fournies (étape 1 : j'ai branché `index.tsx` et `journal.tsx`, supprimé `dream-storage.ts`) | Appeler le hook dans le repository (impossible) | `(tabs)/index.tsx`, `(tabs)/journal.tsx`, `_layout.tsx` |
 
 ## Mes choix
 
@@ -33,14 +35,44 @@ Ils ne viennent pas de moi, mais je dois savoir les expliquer.
 - **Fichiers concernés :**
 ```
 
-### 2026-12-17 — Écrans branchés sur SQLite avec `useSQLiteContext()`
-- **Décision :** chaque écran récupère la base avec `useSQLiteContext()` et la passe en premier paramètre aux fonctions du repository (`createDream(db, input)`, `searchDreams(db)`). Dans le Journal, `db` est dans les dépendances du `useCallback` de `load`. L'ancien `dream-storage.ts` est supprimé.
-- **Pourquoi :** un hook ne peut être appelé que dans un composant, pas dans le repository. En passant `db` en paramètre, le repository reste de simples fonctions, sans React. Les écrans n'écrivent aucun SQL.
-- **Alternatives écartées :** appeler le hook dans le repository (impossible hors composant) ; ouvrir la base à la main dans chaque écran (plusieurs connexions, migrations non garanties).
-- **Fichiers concernés :** `src/app/(tabs)/index.tsx`, `src/app/(tabs)/journal.tsx`, `src/app/_layout.tsx`, `src/data/dream-repository.ts`.
-
 ### 2026-12-16 — Méthode de travail avec l'IA
 - **Décision :** l'agent explique l'étape, je propose mon approche, puis il code par petits morceaux commentés. J'écris parfois moi-même ; la répartition pourra changer.
 - **Pourquoi :** le projet est noté sur la compréhension, et le délai est serré.
 - **Alternatives écartées :** pour l'instant, écrire tout le code seul.
 - **Fichiers concernés :** tout le projet.
+
+### 2026-12-17 — `deleteDream` sans transaction explicite
+- **Décision :** `deleteDream` fait un simple `db.runAsync('DELETE FROM dreams WHERE id = ?', id)`, sans `withTransactionAsync`.
+- **Pourquoi :** un seul `DELETE` est une seule instruction, donc déjà atomique (SQLite l'enveloppe dans une transaction implicite). Le nettoyage de `dream_tags` est fait par `ON DELETE CASCADE` (avec `PRAGMA foreign_keys = ON`), dans la même instruction. Une transaction explicite ne sert que pour plusieurs instructions, comme dans `createDream` et `updateDream` (écriture du rêve puis de ses tags).
+- **Alternatives écartées :** envelopper le `DELETE` dans `withTransactionAsync` pour être cohérent avec les deux autres fonctions (sans effet ici) ; supprimer les liens `dream_tags` à la main (inutile avec la cascade).
+- **Fichiers concernés :** `src/data/dream-repository.ts`, `src/data/database.ts` (cascade).
+
+### 2026-12-17 — État `loading` séparé de `dream` dans l'écran de modification
+- **Décision :** l'écran `dream/[id].tsx` a deux états : `loading` (booléen, `true` au départ) et `dream` (`Dream | null`). Le rendu distingue trois cas : chargement, rêve introuvable, formulaire.
+- **Pourquoi :** le code est plus lisible et plus compréhensible. Chaque état a un sens clair, alors qu'avec une seule variable `dream`, « pas encore chargé » et « introuvable » se confondent.
+- **Alternatives écartées :** une seule variable à trois valeurs (`undefined` = pas chargé, `null` = introuvable, `Dream` = chargé) : moins de code, mais plus subtil à relire.
+- **Fichiers concernés :** `src/app/dream/[id].tsx`.
+
+### 2026-12-17 — `router.back()` après l'enregistrement d'une modification
+- **Décision :** après `updateDream`, l'écran appelle `router.back()` pour revenir au Journal.
+- **Pourquoi :** la navigation reste naturelle, sans empiler un écran de plus. Le Journal se recharge tout seul grâce à son `useFocusEffect`.
+- **Alternatives écartées :** `router.push('/(tabs)/journal')` : il ajoute le Journal à l'historique, donc un « retour » ramènerait à l'écran de modification.
+- **Fichiers concernés :** `src/app/dream/[id].tsx`.
+
+### 2026-12-18 — Confirmation de suppression dans un `Modal`
+- **Décision :** un clic sur « Supprimer ce rêve » n'efface rien : il ouvre une boîte de dialogue (composant `ConfirmModal`, basé sur le `Modal` de React Native) avec « Annuler » et « Supprimer ». Le composant est générique (titre, message, libellés en props) ; l'écran possède l'état `confirmOpen`.
+- **Pourquoi :** le sujet interdit `Alert.alert` seul, car il ne fait rien sur le web. Un `Modal` marche sur Android, iOS et le web, et se superpose à l'écran en forçant à répondre : c'est ce que les utilisateurs connaissent dans une vraie application. Il suit le thème clair/sombre (`useTheme`) et le bouton retour d'Android annule (`onRequestClose`).
+- **Alternatives écartées :** confirmation en ligne dans la page (moins de code mais rendu moins « application », et le changement peut passer inaperçu) ; `Alert.alert` avec repli `window.confirm` sur le web (deux chemins de code à maintenir, et déconseillé par le sujet).
+- **Fichiers concernés :** `src/components/ConfirmModal.tsx`, `src/app/dream/[id].tsx`.
+
+### 2026-12-18 — `router.back()` après la suppression
+- **Décision :** après `deleteDream`, l'écran appelle `router.back()` pour revenir au Journal.
+- **Pourquoi :** même raison que pour la modification : la navigation reste naturelle, sans empiler un écran, et le Journal se recharge tout seul grâce à son `useFocusEffect`, donc le rêve supprimé disparaît de la liste. Rester sur l'écran du rêve n'aurait pas de sens, puisqu'il n'existe plus.
+- **Alternatives écartées :** `router.replace('/journal')` (explicite, mais modifie l'historique pour un résultat identique).
+- **Fichiers concernés :** `src/app/dream/[id].tsx`.
+
+### 2026-12-18 — Carte de la boîte de confirmation : `Pressable` avec `onPress` vide
+- **Décision :** dans `ConfirmModal`, la carte est un `Pressable` avec `onPress={() => {}}`, à l'intérieur du voile sombre qui est lui aussi un `Pressable` (clic = annuler).
+- **Pourquoi :** en React Native, un toucher sur un élément non « cliquable » remonte au parent cliquable. Sans ce `Pressable`, un clic sur la carte fermerait la boîte, car il serait compté comme un clic sur le voile (essayé : sans `onPress`, la carte ne réagit plus). Le `onPress` vide ne fait rien : il sert à ce que la carte capte le toucher.
+- **Alternatives écartées :** voile et carte frères dans une `View` (voile en `StyleSheet.absoluteFill` derrière la carte, sans `onPress` vide) : plus explicite, mais je garde la version qui fonctionne déjà et que j'ai comprise.
+- **Fichiers concernés :** `src/components/ConfirmModal.tsx`.
