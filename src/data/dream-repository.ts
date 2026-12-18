@@ -146,6 +146,31 @@ export async function searchDreams(
   return rows.map(rowToDream);
 }
 
+/** Chiffres de l'écran d'accueil : nombre total de rêves et nombre de rêves lucides. */
+export async function countDreams(
+  db: SQLiteDatabase,
+): Promise<{ total: number; lucid: number }> {
+  // SUM(...) vaut NULL quand la table est vide : COALESCE le ramène à 0.
+  const row = await db.getFirstAsync<{ total: number; lucid: number }>(
+    `SELECT COUNT(*) AS total,
+            COALESCE(SUM(type = ?), 0) AS lucid
+     FROM dreams`,
+    'lucide',
+  );
+  return row ?? { total: 0, lucid: 0 };
+}
+
+/** Le rêve le plus récent (même ordre que le Journal), ou null si le journal est vide. */
+export async function getLatestDream(db: SQLiteDatabase): Promise<Dream | null> {
+  const row = await db.getFirstAsync<DreamRow>(
+    `${SELECT_DREAMS}
+     GROUP BY d.id
+     ORDER BY d.dream_date DESC, d.created_at DESC
+     LIMIT 1`,
+  );
+  return row ? rowToDream(row) : null;
+}
+
 /**
  * Tags utilisés par au moins un rêve, triés par libellé (pour le filtre par tag).
  * Le JOIN écarte les tags orphelins ; DISTINCT évite les doublons

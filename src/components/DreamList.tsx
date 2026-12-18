@@ -1,12 +1,13 @@
 // src/components/DreamList.tsx
-// Liste des rêves avec FlatList, le composant de liste de React Native :
+// Liste des rêves en « frise » (maquette) : une DreamCard par rêve.
+// Utilise FlatList, le composant de liste de React Native :
 // il n'affiche que les lignes visibles et gère le « tirer pour rafraîchir ».
 
-import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { FlatList, StyleSheet, Text } from 'react-native';
 
+import DreamCard from '@/components/DreamCard';
 import { useTheme } from '@/hooks/use-theme';
-import { formatDate } from '@/lib/text';
-import { DREAM_TYPE_LABELS, type Dream } from '@/types/dream';
+import type { Dream } from '@/types/dream';
 
 type Props = {
   dreams: Dream[];
@@ -17,10 +18,9 @@ type Props = {
   onRefresh?: () => void;
 };
 
-/** Résumé affiché sous le récit : « 2 déc. 2026 · Lucide · #vol #ville » */
-function summary(dream: Dream): string {
-  const tags = dream.tags.map((tag) => `#${tag.label}`).join(' ');
-  return `${formatDate(dream.dreamDate)} · ${DREAM_TYPE_LABELS[dream.type]} · ${tags}`;
+/** Clé du jour calendaire d'une date ISO (ignore l'heure) : deux rêves du même jour ont la même clé. */
+function dayKey(iso: string): string {
+  return new Date(iso).toDateString();
 }
 
 export default function DreamList({ dreams, onPressDream, refreshing = false, onRefresh }: Props) {
@@ -38,29 +38,19 @@ export default function DreamList({ dreams, onPressDream, refreshing = false, on
           Aucun rêve pour le moment.
         </Text>
       }
-      renderItem={({ item }) => (
-        <Pressable
+      renderItem={({ item, index }) => (
+        <DreamCard
+          dream={item}
+          // Même jour que le rêve précédent (la liste est triée par date) : date non répétée.
+          showDate={!(index > 0 && dayKey(dreams[index - 1].dreamDate) === dayKey(item.dreamDate))}
           onPress={onPressDream ? () => onPressDream(item) : undefined}
-          style={({ pressed }) => [
-            styles.row,
-            { backgroundColor: pressed ? theme.backgroundSelected : theme.backgroundElement },
-          ]}>
-          <Text style={[styles.title, { color: theme.text }]} numberOfLines={2}>
-            {item.text}
-          </Text>
-          <Text style={[styles.summary, { color: theme.textSecondary }]}>{summary(item)}</Text>
-        </Pressable>
+        />
       )}
-      ItemSeparatorComponent={() => <View style={styles.separator} />}
     />
   );
 }
 
 const styles = StyleSheet.create({
   content: { padding: 16 },
-  row: { padding: 12, borderRadius: 12, gap: 4 },
-  title: { fontSize: 16, fontWeight: '500' },
-  summary: { fontSize: 13 },
-  separator: { height: 8 },
   empty: { textAlign: 'center', marginTop: 32 },
 });

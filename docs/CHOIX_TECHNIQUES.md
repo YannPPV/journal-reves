@@ -95,3 +95,70 @@ Ils ne viennent pas de moi, mais je dois savoir les expliquer.
 - **Pourquoi :** un `Picker` renvoie toujours une valeur, et `type: ''` ou `'all'` serait envoyé à la base comme un vrai filtre. La constante nommée se lit toute seule et sert aux trois `Picker`. Aucun risque de collision : les types et tonalités sont fixés, et l'id d'un tag est un UUID.
 - **Alternatives écartées :** la chaîne vide `''` (rien à déclarer, mais moins explicite : elle peut passer pour un oubli).
 - **Fichiers concernés :** `src/components/DreamFilters.tsx`.
+
+### 2026-12-18 — Onglet « Accueil » ajouté (3 onglets)
+- **Décision :** l'app passe de 2 à 3 onglets (Accueil, Nouveau rêve, Journal), comme dans la maquette. L'Accueil affiche le nombre de rêves, le nombre de rêves lucides et le dernier rêve. **Fait (2026-12-18)** : `(tabs)/index.tsx` (accueil, premier onglet ; « Nouveau rêve » devient `new.tsx` car Expo Router ouvre toujours `index`), `countDreams` et `getLatestDream` dans le repository (une seule requête de décompte avec `COUNT(*)` et `SUM(type = ?)`, une requête `LIMIT 1` pour le dernier rêve), état vide au premier lancement. La carte d'un rêve est extraite de `DreamList` dans `DreamCard` pour être réutilisée par l'Accueil.
+- **Pourquoi :** c'est un bonus « interface et ergonomie » qui reste dans le cadre du sujet ; il demande seulement deux lectures de plus dans le repository (un décompte et le dernier rêve).
+- **Alternatives écartées :** le laisser pour la fin du projet (moins de risque, mais la maquette serait incomplète).
+- **Fichiers concernés :** `src/app/(tabs)/index.tsx`, `src/components/DreamCard.tsx`, `src/components/DreamList.tsx`, `src/data/dream-repository.ts`.
+
+### 2026-12-18 — Police système conservée, palette de la maquette reprise
+- **Décision :** pas de Fraunces ni d'Inter : on garde la police système. La palette bleu nuit / turquoise de la maquette remplace les couleurs neutres du starter dans `Colors` ; les anciens noms sont conservés et les rôles `accent`, `onAccent`, `border`, `chipBackground`, `chipText`, `dotOff` sont ajoutés.
+- **Pourquoi :** pas de dépendance de plus (`expo-font`, `@expo-google-fonts`) à justifier ni à charger au démarrage. Garder les noms existants évite de casser les écrans déjà écrits : les couleurs changent d'un seul coup, en un seul fichier.
+- **Alternatives écartées :** installer Fraunces et Inter (rendu plus proche de la maquette, mais plus de dépendances et un écran de chargement des polices).
+- **Fichiers concernés :** `src/constants/theme.ts`.
+
+### 2026-12-18 — Cartes du Journal en « frise »
+- **Décision :** `DreamList` affiche chaque rêve avec la date à gauche (jour de la semaine, jour, mois) sur un trait vertical, et une carte à droite (type en couleur d'accent, tonalité en gris, clarté en 5 points, début du récit, tags). La date est découpée par la nouvelle fonction `formatDateParts`.
+- **Pourquoi :** c'est la maquette ; le trait est un `View` absolu derrière la colonne de date, dont le fond masque le trait. Les 5 points sont du texte (`●`), avec les points éteints dans la couleur `dotOff` : aucune image ni bibliothèque.
+- **Alternatives écartées :** une icône SVG par point (plus lourd, nécessite une bibliothèque) ; garder l'ancienne ligne de résumé en une phrase.
+- **Fichiers concernés :** `src/components/DreamList.tsx`, `src/lib/text.ts`.
+
+### 2026-12-18 — Filtres du Journal : style de la maquette, sans changer la logique
+- **Décision :** `DreamFilters` garde ses trois `Picker` natifs et son champ de recherche. Le champ devient une « pilule » (fond carte, bordure fine, coins arrondis). Les trois filtres sont sur une ligne, un tiers de la largeur chacun ; le libellé (Type, Tonalité, Tag) est **au-dessus** du sélecteur, qui est dans une puce arrondie de 40 px. L'`Host` reçoit `seedColor={theme.accent}`.
+- **Pourquoi :** `Picker` n'accepte pas de `style` ; on le place donc dans une `Row`, qui accepte fond, bordure et coins arrondis. Le libellé à côté du sélecteur était écrasé (trois puces sur une ligne), d'où le libellé au-dessus. `seedColor` règle le thème natif (texte, menu) sur la couleur d'accent, pour que les valeurs restent lisibles.
+- **Alternatives écartées :** refaire les filtres en puces entièrement personnalisées (plus de code, risque de régression sur la logique testée) ; libellé à côté du sélecteur (écrasé).
+- **Fichiers concernés :** `src/components/DreamFilters.tsx`.
+
+### 2026-12-18 — Rêves du même jour regroupés dans le Journal
+- **Décision :** dans `DreamList`, un rêve du même jour calendaire que le précédent n'affiche pas sa date ; la colonne de date reste vide mais garde sa largeur. La comparaison utilise `toDateString()` (sans l'heure).
+- **Pourquoi :** la liste est déjà triée par date (`ORDER BY d.dream_date DESC`), donc les rêves d'un même jour se suivent. Une comparaison avec l'élément précédent (`dreams[index - 1]`) suffit : environ 10 lignes, sans changer de composant de liste.
+- **Alternatives écartées :** `SectionList` avec un en-tête par jour (plus propre visuellement, mais environ trois fois plus de code et plus de risque pour le « tirer pour rafraîchir »).
+- **Fichiers concernés :** `src/components/DreamList.tsx`.
+
+### 2026-12-18 — Titre d'écran partagé : `ScreenTitle`
+- **Décision :** un petit composant `ScreenTitle` (32 px, semi-gras, espace dessous) affiche le titre « Journal » et « Nouveau rêve ».
+- **Pourquoi :** le style du titre n'existe qu'à un endroit, au lieu d'être copié dans chaque écran. L'écran Modifier n'en a pas besoin : il a l'en-tête de navigation.
+- **Alternatives écartées :** un titre écrit à la main dans chaque écran (duplication).
+- **Fichiers concernés :** `src/components/ScreenTitle.tsx`, `(tabs)/journal.tsx`, `(tabs)/index.tsx`.
+
+### 2026-12-18 — Formulaire : composants Expo UI conservés, mise en forme par le style seulement
+- **Décision :** `DreamForm` garde les composants d'Expo UI (`TextInput`, `Picker`, `Slider`, `Button`). La mise en forme se fait uniquement par des propriétés de style : champs et lignes Type/Tonalité en « cartes » (fond carte, bordure fine, coins arrondis à 12, lignes de 48 px), libellés au style de la maquette, bouton « Enregistrer » de 52 px arrondi, `seedColor` sur les `Host` (aussi dans `DateField`), champ « Récit » de hauteur fixe (140 px).
+- **Pourquoi :** `Picker`, `Slider` et `Button` n'acceptent presque aucune option de style ; on s'en tient à ce que le style permet, sans nouveau fichier ni nouvelle logique. La hauteur fixe du récit évite qu'un long récit déborde sur la ligne de date (le conteneur mesure sa hauteur une seule fois).
+- **Alternatives écartées :** reconstruire le formulaire en React Native pur (5 nouveaux composants : lignes, champs, choix en boîte, 5 crans pour la clarté, bouton en pilule) pour coller exactement à la maquette. Essayé puis abandonné : trop de fichiers pour un projet à expliquer, et le formulaire fourni par l'enseignant aurait été remplacé.
+- **Ce que le style seul ne permet pas :** traits fins sous chaque ligne, valeur alignée à droite en accent avec flèche, 5 crans visibles du curseur, pastille de date.
+- **Fichiers concernés :** `src/components/DreamForm.tsx`, `src/components/DateField.tsx`.
+
+### 2026-12-18 — Boîte de suppression et navigation aux couleurs de l'app
+- **Décision :** `ConfirmModal` prend le style de la maquette (carte à coins de 24 avec bordure, boutons en pilules de 44 px, « Annuler » aux couleurs des puces). Le blanc fixe du bouton « Supprimer » est remplacé par une couleur de thème `onError`. Dans `_layout.tsx`, le thème de navigation (`ThemeProvider`) est construit sur la palette de l'app (fond, en-tête, bordures, accent), et le trait sous l'en-tête de l'écran Modifier est retiré.
+- **Pourquoi :** sinon l'en-tête, les fonds et le bouton retour gardaient les couleurs par défaut du système, en décalage avec le reste. `onError` suit le thème clair/sombre, ce qu'un blanc fixe ne faisait pas.
+- **Alternatives écartées :** laisser les couleurs de navigation par défaut ; régler seulement l'en-tête de l'écran Modifier (le fond des autres écrans resterait différent).
+- **Fichiers concernés :** `src/components/ConfirmModal.tsx`, `src/app/_layout.tsx`, `src/app/dream/[id].tsx`, `src/constants/theme.ts`.
+
+### 2026-12-18 — En-tête de l'écran Modifier dessiné par l'écran (`BackHeader`)
+- **Décision :** l'en-tête natif de `dream/[id]` est masqué (`headerShown: false`) ; le composant `BackHeader` dessine la flèche de retour (à la couleur d'accent) et le titre « Modifier le rêve » (19 px), à gauche, comme la maquette. Le bouton « Supprimer ce rêve » est passé dans le défilement du formulaire grâce à une prop `footer` de `DreamForm`.
+- **Pourquoi :** le rendu de l'en-tête natif change selon la plateforme (titre centré sur iOS, style différent sur Android) et ne peut pas reproduire la maquette. Le bouton hors du défilement réduisait la zone du formulaire et le faisait défiler autrement que « Nouveau rêve ».
+- **Alternatives écartées :** personnaliser l'en-tête natif avec des options (`headerLeft`, `headerTitleAlign`…), moins fidèle et dépendant de la plateforme ; laisser le bouton sous le formulaire.
+- **Fichiers concernés :** `src/components/BackHeader.tsx`, `src/app/dream/[id].tsx`, `src/app/_layout.tsx`, `src/components/DreamForm.tsx`.
+
+### 2026-12-18 — Barre d'onglets aux couleurs du thème
+- **Décision :** les `NativeTabs` reçoivent les couleurs du thème (fond, icône et libellé inactifs en gris-bleu, actif à l'accent en semi-gras, bordure fine, pas de pastille d'indicateur sur Android).
+- **Pourquoi :** reprendre l'apparence de la maquette en gardant la barre native. Sur iOS 26 et plus, le système dessine lui-même le fond : seules les couleurs des icônes et libellés s'appliquent.
+- **Alternatives écartées :** une barre d'onglets faite à la main (perd les barres natives et le comportement système).
+- **Fichiers concernés :** `src/app/(tabs)/_layout.tsx`.
+
+### 2026-12-18 — Filtres : un `Host` par colonne, marges par une `View`
+- **Décision :** dans `DreamFilters`, la recherche et chacun des trois filtres ont leur propre `Host` ; les trois filtres sont dans une `View` en ligne, chacun en `flex: 1` (même largeur), et les marges de l'écran sont posées par une `View` React Native.
+- **Pourquoi :** le `paddingHorizontal` mis directement sur un `Host` n'est pas respecté : le premier filtre débordait sur la gauche. Des largeurs en pourcentage ne garantissent ni l'égalité ni le centrage.
+- **Alternatives écartées :** largeurs en pourcentage (32 %, puis 31 %, puis 35/31/26 %) dans un seul `Host`.
+- **Fichiers concernés :** `src/components/DreamFilters.tsx`.

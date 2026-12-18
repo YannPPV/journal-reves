@@ -40,11 +40,16 @@ export function DateField({ value, onChange }: Props) {
   // Android : un bouton ouvre la boîte de dialogue.
   return (
     <>
-      <Host matchContents={{ vertical: true }} colorScheme={theme.scheme} style={{ width: '100%' }}>
+      <Host
+        matchContents={{ vertical: true }}
+        colorScheme={theme.scheme}
+        seedColor={theme.accent}
+        style={{ width: '100%' }}>
         <Button
           variant="outlined"
           label={`Date du rêve : ${formatDate(value)}`}
           onPress={() => setOpen(true)}
+          style={{ width: '100%', height: 48, borderRadius: 12 }}
         />
       </Host>
       {open && (

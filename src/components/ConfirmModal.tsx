@@ -41,25 +41,30 @@ export function ConfirmModal({
       <Pressable style={styles.backdrop} onPress={onCancel}>
         {/* Carte centrée. Ce Pressable intercepte le clic pour qu'il n'atteigne pas le voile. */}
         <Pressable
-          style={[styles.card, { backgroundColor: theme.backgroundElement }]}
+          style={[
+            styles.card,
+            { backgroundColor: theme.backgroundElement, borderColor: theme.border },
+          ]}
           onPress={() => {}}>
           <Text style={[styles.title, { color: theme.text }]}>{title}</Text>
-          <Text style={{ color: theme.textSecondary }}>{message}</Text>
+          <Text style={[styles.message, { color: theme.text }]}>{message}</Text>
 
           <View style={styles.actions}>
             <Pressable
               accessibilityRole="button"
               disabled={busy}
               onPress={onCancel}
-              style={[styles.button, { backgroundColor: theme.backgroundSelected }]}>
-              <Text style={{ color: theme.text }}>Annuler</Text>
+              style={[styles.button, { backgroundColor: theme.chipBackground }]}>
+              <Text style={[styles.buttonText, { color: theme.chipText }]}>Annuler</Text>
             </Pressable>
             <Pressable
               accessibilityRole="button"
               disabled={busy}
               onPress={onConfirm}
               style={[styles.button, { backgroundColor: theme.error, opacity: busy ? 0.6 : 1 }]}>
-              <Text style={styles.confirmText}>{busy ? 'Suppression…' : confirmLabel}</Text>
+              <Text style={[styles.buttonText, { color: theme.onError, fontWeight: '700' }]}>
+                {busy ? 'Suppression…' : confirmLabel}
+              </Text>
             </Pressable>
           </View>
         </Pressable>
@@ -71,13 +76,14 @@ export function ConfirmModal({
 const styles = StyleSheet.create({
   backdrop: {
     flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    backgroundColor: 'rgba(0, 0, 0, 0.6)',
     justifyContent: 'center',
     padding: 24,
   },
-  card: { borderRadius: 16, padding: 20, gap: 12 },
-  title: { fontSize: 18, fontWeight: 'bold' },
-  actions: { flexDirection: 'row', justifyContent: 'flex-end', gap: 12, marginTop: 8 },
-  button: { borderRadius: 10, paddingVertical: 10, paddingHorizontal: 16 },
-  confirmText: { color: '#ffffff', fontWeight: 'bold' },
+  card: { borderRadius: 24, borderWidth: 1, padding: 22, gap: 12 },
+  title: { fontSize: 22, lineHeight: 28, fontWeight: '600' },
+  message: { fontSize: 15, lineHeight: 22 },
+  actions: { flexDirection: 'row', justifyContent: 'flex-end', gap: 10, marginTop: 8 },
+  button: { height: 44, borderRadius: 22, paddingHorizontal: 20, justifyContent: 'center' },
+  buttonText: { fontSize: 15, fontWeight: '600' },
 });

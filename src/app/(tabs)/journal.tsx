@@ -8,6 +8,7 @@ import { useSQLiteContext } from 'expo-sqlite';
 import DreamFilters from '@/components/DreamFilters';
 import DreamList from '@/components/DreamList';
 import { Screen } from '@/components/Screen';
+import { ScreenTitle } from '@/components/ScreenTitle';
 import {
   listTags,
   searchDreams,
@@ -61,6 +62,7 @@ export default function JournalScreen() {
 
   return (
     <Screen>
+      <ScreenTitle>Journal</ScreenTitle>
       <DreamFilters value={filters} onChange={setFilters} tags={tags} />
       <DreamList
         dreams={dreams}

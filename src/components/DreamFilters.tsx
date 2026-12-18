@@ -4,6 +4,8 @@
 // les filtres par type, par tonalité et par tag sont à ajouter.
 
 import { Column, Host, Picker, Row, Text, TextInput, useNativeState } from '@expo/ui';
+import type { ReactNode } from 'react';
+import { View } from 'react-native';
 
 import type { DreamFilters as Filters } from '@/data/dream-repository';
 import { useTheme } from '@/hooks/use-theme';
@@ -31,12 +33,44 @@ export default function DreamFilters({ value, onChange, tags }: Props) {
   const theme = useTheme();
   const query = useNativeState(value.query ?? '');
 
-  return (
+  // Apparence d'une puce de filtre (maquette) : fond carte, bordure fine, coins très arrondis.
+  const chip = {
+    width: '100%',
+    height: 40,
+    paddingHorizontal: 6,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: theme.border,
+    backgroundColor: theme.backgroundElement,
+  } as const;
+  // Style du petit libellé (« Type », « Tonalité », « Tag ») devant chaque sélecteur.
+  const label = { fontSize: 13, color: theme.textSecondary } as const;
+
+  // Un Host par filtre : chacun prend exactement un tiers de la ligne (flex: 1), les trois ont donc
+  // la même taille. Les marges de l'écran sont posées par la View React Native (le padding d'un Host
+  // n'est pas fiable : il faisait déborder le premier filtre sur la gauche).
+  const filter = (labelText: string, picker: ReactNode) => (
     <Host
       matchContents={{ vertical: true }}
       colorScheme={theme.scheme}
-      style={{ width: '100%', padding: 16 }}>
-      <Column spacing={8} style={{ width: '100%' }}>
+      seedColor={theme.accent} // règle le thème natif des sélecteurs sur l'accent de l'app
+      style={{ flex: 1 }}>
+      <Column spacing={4} style={{ width: '100%' }}>
+        <Text textStyle={label}>{labelText}</Text>
+        <Row alignment="center" style={chip}>
+          {picker}
+        </Row>
+      </Column>
+    </Host>
+  );
+
+  return (
+    <View style={{ paddingHorizontal: 16, paddingVertical: 12, gap: 14 }}>
+      <Host
+        matchContents={{ vertical: true }}
+        colorScheme={theme.scheme}
+        seedColor={theme.accent}
+        style={{ width: '100%' }}>
         {/* Chaque frappe met à jour les filtres : le Journal relance alors la recherche. */}
         <TextInput
           value={query}
@@ -44,42 +78,47 @@ export default function DreamFilters({ value, onChange, tags }: Props) {
           placeholder="Rechercher : mot-clé, personnage, tag…"
           accessibilityLabel="Rechercher"
           autoCapitalize="none"
-          style={{ width: '100%' }}
+          style={{
+            width: '100%',
+            height: 44,
+            paddingHorizontal: 16,
+            borderRadius: 22,
+            borderWidth: 1,
+            borderColor: theme.border,
+            backgroundColor: theme.backgroundElement,
+          }}
         />
+      </Host>
 
-        {/* Un Picker par filtre. Option « Tous » = valeur ALL = filtre retiré (undefined). */}
-        <Row alignment="center" spacing={12}>
-          <Text>Type</Text>
+      {/* Trois filtres sur une ligne. Le libellé est AU-DESSUS du sélecteur (pas à côté) pour ne pas
+          être écrasé. Option « Tous » = valeur ALL = filtre retiré (undefined). */}
+      <View style={{ flexDirection: 'row', gap: 8 }}>
+        {filter(
+          'Type',
           <Picker
             selectedValue={value.type ?? ALL}
-            onValueChange={(v) =>
-              onChange({ ...value, type: v === ALL ? undefined : (v as DreamType) })
-            }
+            onValueChange={(v) => onChange({ ...value, type: v === ALL ? undefined : (v as DreamType) })}
             accessibilityLabel="Filtrer par type de rêve">
             <Picker.Item label="Tous" value={ALL} />
             {DREAM_TYPES.map((t) => (
               <Picker.Item key={t} label={DREAM_TYPE_LABELS[t]} value={t} />
             ))}
-          </Picker>
-        </Row>
-
-        <Row alignment="center" spacing={12}>
-          <Text>Tonalité</Text>
+          </Picker>,
+        )}
+        {filter(
+          'Tonalité',
           <Picker
             selectedValue={value.tone ?? ALL}
-            onValueChange={(v) =>
-              onChange({ ...value, tone: v === ALL ? undefined : (v as Tone) })
-            }
+            onValueChange={(v) => onChange({ ...value, tone: v === ALL ? undefined : (v as Tone) })}
             accessibilityLabel="Filtrer par tonalité">
             <Picker.Item label="Toutes" value={ALL} />
             {TONES.map((t) => (
               <Picker.Item key={t} label={TONE_LABELS[t]} value={t} />
             ))}
-          </Picker>
-        </Row>
-
-        <Row alignment="center" spacing={12}>
-          <Text>Tag</Text>
+          </Picker>,
+        )}
+        {filter(
+          'Tag',
           <Picker
             selectedValue={value.tagId ?? ALL}
             onValueChange={(v) => onChange({ ...value, tagId: v === ALL ? undefined : v })}
@@ -88,9 +127,9 @@ export default function DreamFilters({ value, onChange, tags }: Props) {
             {tags.map((tag) => (
               <Picker.Item key={tag.id} label={tag.label} value={tag.id} />
             ))}
-          </Picker>
-        </Row>
-      </Column>
-    </Host>
+          </Picker>,
+        )}
+      </View>
+    </View>
   );
 }

@@ -72,12 +72,10 @@ Yann doit comprendre ce qui est fait : le guider et l'aider, pas faire à sa pla
 
 ### Structure
 Actuelle :
-- `src/app/` : routes. `_layout.tsx` racine ; `(tabs)/index.tsx` (nouveau rêve), `(tabs)/journal.tsx` (liste).
-- `src/components/` : `DreamForm`, `DreamList`, `DateField` (+ `.web.tsx`), `Screen`, `ConfirmModal` (confirmation de suppression).
+- `src/app/` : routes. `_layout.tsx` racine ; `(tabs)/index.tsx` (accueil), `(tabs)/new.tsx` (nouveau rêve), `(tabs)/journal.tsx` (liste).
+- `src/components/` : `DreamForm`, `DreamList`, `DreamCard` (carte d'un rêve), `DreamFilters`, `DateField` (+ `.web.tsx`), `Screen`, `ScreenTitle` (titre d'écran), `BackHeader` (en-tête avec retour), `ConfirmModal` (confirmation de suppression).
 - `src/data/` : `database.ts` (schéma, migrations) et `dream-repository.ts` (tout le SQL). L'ancien `src/storage/dream-storage.ts` (kv-store) est supprimé.
 - `src/types/dream.ts` : modèle `Dream`, `DreamInput`. `src/lib/text.ts` : texte et dates. `src/constants/theme.ts`, `src/hooks/` : thème.
-
-À ajouter (fournis par l'enseignant ou à écrire) : `src/components/DreamFilters.tsx`, `src/app/dream/[id].tsx`.
 
 ### Documentation (dossier `docs/`) — à lire pour te repérer
 - [docs/EVALUATION.md](docs/EVALUATION.md) : consignes complètes du projet évalué (cahier des charges, bonus, livrables, barème, règles de travail, **checklist de suivi**). Référence de ce qu'il faut livrer ; cocher la checklist au fil de l'avancement.
@@ -85,6 +83,7 @@ Actuelle :
 - [docs/CURRENTS.md](docs/CURRENTS.md) : état courant : fait, en cours, à faire, comment reprendre. À lire en début de session, à mettre à jour en fin de session.
 - `AGENTS.md` (ce fichier, à la racine car les outils le chargent automatiquement) : règles et infos générales.
 - `docs/captures/` : captures d'écran intégrées au README (rendu).
+- [docs/MAQUETTE_CLAUDE_DESIGN.md](docs/MAQUETTE_CLAUDE_DESIGN.md) : brief détaillé (écrans, données, style, contraintes) à fournir à Claude Design pour générer la maquette de l'app.
 - [README.md](README.md) (racine) : le rapport noté ; mis à jour automatiquement à chaque étape fonctionnelle (voir règle ci-dessous).
 
 Règle : tout nouveau fichier `.md` de documentation va dans `docs/` et doit être décrit ici.

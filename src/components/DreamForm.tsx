@@ -14,7 +14,7 @@ import {
   TextInput,
   useNativeState,
 } from '@expo/ui';
-import { useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import { ScrollView, StyleSheet } from 'react-native';
 
 import { DateField } from '@/components/DateField';
@@ -36,14 +36,29 @@ type Props = {
   submitLabel?: string;
   /** Appelé avec les données validées. Le formulaire attend la fin de l'enregistrement. */
   onSubmit: (input: DreamInput) => Promise<void>;
+  /** Contenu ajouté sous le bouton, dans le même défilement (ex. « Supprimer ce rêve »). */
+  footer?: ReactNode;
 };
 
 export default function DreamForm({
   initialValue = emptyDreamInput(),
   submitLabel = 'Enregistrer',
   onSubmit,
+  footer,
 }: Props) {
   const theme = useTheme();
+
+  // Styles de la maquette : champs et lignes en « cartes » (fond carte, bordure fine, coins arrondis).
+  const card = {
+    width: '100%',
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: theme.border,
+    backgroundColor: theme.backgroundElement,
+  } as const;
+  const inputStyle = { ...card, paddingHorizontal: 14, paddingVertical: 12 } as const;
+  const rowStyle = { ...card, height: 48, paddingHorizontal: 14 } as const;
+  const labelStyle = { fontSize: 15, color: theme.text } as const;
 
   // Les champs texte d'Expo UI utilisent un « état natif » créé avec useNativeState.
   const text = useNativeState(initialValue.text);
@@ -100,16 +115,18 @@ export default function DreamForm({
 
   return (
     <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-      <Host matchContents={{ vertical: true }} colorScheme={theme.scheme} style={{ width: '100%' }}>
+      <Host matchContents={{ vertical: true }} colorScheme={theme.scheme}
+        seedColor={theme.accent}
+        style={{ width: '100%' }}>
         <Column spacing={12} style={{ width: '100%' }}>
-          <Text textStyle={{ fontWeight: 'bold' }}>Récit</Text>
+          <Text textStyle={{ fontSize: 16, fontWeight: 'bold', color: theme.text }}>Récit</Text>
           <TextInput
             value={text}
             placeholder="Je me trouvais dans…"
             accessibilityLabel="Récit du rêve"
             multiline
             numberOfLines={5}
-            style={{ width: '100%' }}
+            style={{ ...inputStyle, height: 140 }} // hauteur fixe : un long récit défile dans le champ, sans déborder sur la date
           />
         </Column>
       </Host>
@@ -117,10 +134,12 @@ export default function DreamForm({
       {/* Le sélecteur de date gère son propre Host (voir DateField.tsx). */}
       <DateField value={dreamDate} onChange={setDreamDate} />
 
-      <Host matchContents={{ vertical: true }} colorScheme={theme.scheme} style={{ width: '100%' }}>
+      <Host matchContents={{ vertical: true }} colorScheme={theme.scheme}
+        seedColor={theme.accent}
+        style={{ width: '100%' }}>
         <Column spacing={16} style={{ width: '100%' }}>
-          <Row alignment="center" spacing={12}>
-            <Text>Type</Text>
+          <Row alignment="center" spacing={12} style={rowStyle}>
+            <Text textStyle={labelStyle}>Type</Text>
             <Picker selectedValue={type} onValueChange={setType} accessibilityLabel="Type de rêve">
               {DREAM_TYPES.map((value) => (
                 <Picker.Item key={value} label={DREAM_TYPE_LABELS[value]} value={value} />
@@ -128,8 +147,8 @@ export default function DreamForm({
             </Picker>
           </Row>
 
-          <Row alignment="center" spacing={12}>
-            <Text>Tonalité</Text>
+          <Row alignment="center" spacing={12} style={rowStyle}>
+            <Text textStyle={labelStyle}>Tonalité</Text>
             <Picker selectedValue={tone} onValueChange={setTone} accessibilityLabel="Tonalité">
               {TONES.map((value) => (
                 <Picker.Item key={value} label={TONE_LABELS[value]} value={value} />
@@ -138,7 +157,7 @@ export default function DreamForm({
           </Row>
 
           <Column spacing={4}>
-            <Text>{`Clarté : ${clarity} / 5`}</Text>
+            <Text textStyle={{ fontSize: 15, fontWeight: '600', color: theme.text }}>{`Clarté : ${clarity} / 5`}</Text>
             <Slider
               value={clarity}
               min={1}
@@ -152,25 +171,28 @@ export default function DreamForm({
             value={characters}
             placeholder="Personnages (séparés par des virgules)"
             accessibilityLabel="Personnages"
-            style={{ width: '100%' }}
+            style={inputStyle}
           />
           <TextInput
             value={tags}
             placeholder="Tags : vol, océan, école… (au moins 2)"
             accessibilityLabel="Tags"
             autoCapitalize="none"
-            style={{ width: '100%' }}
+            style={inputStyle}
           />
 
-          {error ? <Text textStyle={{ color: theme.error }}>{error}</Text> : null}
+          {error ? <Text textStyle={{ fontSize: 14, color: theme.error }}>{error}</Text> : null}
 
           <Button
             label={saving ? 'Enregistrement…' : submitLabel}
             onPress={handleSubmit}
             disabled={saving}
+            style={{ width: '100%', height: 52, borderRadius: 26 }}
           />
         </Column>
       </Host>
+
+      {footer}
     </ScrollView>
   );
 }
