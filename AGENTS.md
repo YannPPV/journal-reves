@@ -85,6 +85,7 @@ Actuelle :
 - [docs/CURRENTS.md](docs/CURRENTS.md) : état courant : fait, en cours, à faire, comment reprendre. À lire en début de session, à mettre à jour en fin de session.
 - `AGENTS.md` (ce fichier, à la racine car les outils le chargent automatiquement) : règles et infos générales.
 - `docs/captures/` : captures d'écran intégrées au README (rendu).
+- [docs/MAQUETTE_CLAUDE_DESIGN.md](docs/MAQUETTE_CLAUDE_DESIGN.md) : brief détaillé (écrans, données, style, contraintes) à fournir à Claude Design pour générer la maquette de l'app.
 - [README.md](README.md) (racine) : le rapport noté ; mis à jour automatiquement à chaque étape fonctionnelle (voir règle ci-dessous).
 
 Règle : tout nouveau fichier `.md` de documentation va dans `docs/` et doit être décrit ici.
