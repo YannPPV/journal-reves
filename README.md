@@ -30,6 +30,7 @@ npx expo lint      # lint
 src/
 ├── app/                      # Routes (Expo Router : un fichier = un écran)
 │   ├── _layout.tsx           # Layout racine
+│   ├── dream/[id].tsx        # Écran de modification et de suppression d'un rêve
 │   └── (tabs)/
 │       ├── _layout.tsx       # Onglets natifs
 │       ├── index.tsx         # Onglet « Nouveau rêve »
@@ -38,6 +39,7 @@ src/
 │   ├── DreamForm.tsx         # Formulaire de rêve
 │   ├── DreamList.tsx         # Liste (FlatList, pull-to-refresh)
 │   ├── DateField.tsx / .web.tsx  # Sélecteur de date (natif / web)
+│   ├── ConfirmModal.tsx      # Boîte de confirmation (Modal), utilisée pour la suppression
 │   └── Screen.tsx            # Conteneur d'écran
 ├── data/
 │   ├── database.ts           # Schéma SQLite et migrations (PRAGMA user_version)
@@ -57,9 +59,11 @@ src/
 - **Expo Router** et onglets natifs pour la navigation.
 - **Tags normalisés** : « Vol », « VOL » et « #vol » désignent le même tag.
 - **Thème clair et sombre** suivant le réglage du téléphone.
-- **Composants réutilisés** : un même `DreamForm` pour créer et (à venir) modifier un rêve.
+- **Composants réutilisés** : un même `DreamForm` pour créer et modifier un rêve.
 - **Base SQLite (imposée par le sujet)** : le schéma, les migrations et le repository sont fournis par l'enseignant. J'ai branché les écrans dessus et je les ai expliqués, mais ce ne sont pas mes choix de conception.
-- *Mes propres choix de conception : à compléter à partir de l'étape 2 (voir `docs/CHOIX_TECHNIQUES.md`, section « Mes choix »).*
+- **Modification** : l'écran `dream/[id]` charge le rêve (états `loading`, introuvable, formulaire), pré-remplit `DreamForm` avec `dreamToInput`, enregistre avec `updateDream` (transaction : rêve puis tags) et revient au Journal avec `router.back()`.
+- **Suppression avec confirmation dans un `Modal`** (`ConfirmModal`) : `Alert.alert` ne fait rien sur le web, alors qu'un `Modal` fonctionne partout et ressemble à une vraie boîte de dialogue. `deleteDream` est un seul `DELETE` : la cascade de la base nettoie `dream_tags`, sans transaction explicite. Retour au Journal avec `router.back()`, qui se recharge via `useFocusEffect`.
+- *Autres choix de conception : à compléter (voir `docs/CHOIX_TECHNIQUES.md`, section « Mes choix »).*
 
 ### État d'avancement
 
@@ -67,11 +71,13 @@ src/
 |---|---|
 | Saisie d'un rêve (formulaire) et liste dans le Journal | ✅ Fait |
 | Stockage dans une base SQLite | ✅ Fait : écrans branchés sur le repository ; rêves conservés après fermeture de l'app ; « Vol » et « VOL » donnent un seul tag (testé sur téléphone avec Expo Go) |
-| Modification et suppression d'un rêve | 🔧 En cours : `updateDream`, `deleteDream` et `dreamToInput` écrites dans le repository, écran de modification `dream/[id]` branché depuis le Journal (`tsc` et lint sans erreur, pas encore testé sur téléphone) ; confirmation de suppression à faire |
+| Modification et suppression d'un rêve | ✅ Fait : `updateDream`, `deleteDream` et `dreamToInput` dans le repository, écran `dream/[id]` branché depuis le Journal, suppression avec confirmation (`ConfirmModal`) ; modification et suppression testées sur téléphone avec Expo Go (2026-12-18) |
 | Recherche et filtres (type, tonalité, tag) | ⏳ À faire |
 | Bonus | ⏳ À choisir |
 
 ### Difficultés rencontrées
+
+- **Boîte de confirmation qui se ferme quand on clique dessus** (suppression) : le voile sombre ferme la boîte au clic, et la carte est à l'intérieur. Mon premier essai sans `onPress` sur la carte ne fonctionnait pas, et je ne comprenais pas pourquoi. J'ai compris que le toucher remonte au parent cliquable : la carte doit elle aussi être un `Pressable` (avec un `onPress` vide) pour garder le clic pour elle.
 
 *À compléter au fil du projet.*
 

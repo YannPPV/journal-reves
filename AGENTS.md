@@ -73,7 +73,7 @@ Yann doit comprendre ce qui est fait : le guider et l'aider, pas faire à sa pla
 ### Structure
 Actuelle :
 - `src/app/` : routes. `_layout.tsx` racine ; `(tabs)/index.tsx` (nouveau rêve), `(tabs)/journal.tsx` (liste).
-- `src/components/` : `DreamForm`, `DreamList`, `DateField` (+ `.web.tsx`), `Screen`.
+- `src/components/` : `DreamForm`, `DreamList`, `DateField` (+ `.web.tsx`), `Screen`, `ConfirmModal` (confirmation de suppression).
 - `src/data/` : `database.ts` (schéma, migrations) et `dream-repository.ts` (tout le SQL). L'ancien `src/storage/dream-storage.ts` (kv-store) est supprimé.
 - `src/types/dream.ts` : modèle `Dream`, `DreamInput`. `src/lib/text.ts` : texte et dates. `src/constants/theme.ts`, `src/hooks/` : thème.
 

@@ -58,3 +58,21 @@ Ils ne viennent pas de moi, mais je dois savoir les expliquer.
 - **Pourquoi :** la navigation reste naturelle, sans empiler un écran de plus. Le Journal se recharge tout seul grâce à son `useFocusEffect`.
 - **Alternatives écartées :** `router.push('/(tabs)/journal')` : il ajoute le Journal à l'historique, donc un « retour » ramènerait à l'écran de modification.
 - **Fichiers concernés :** `src/app/dream/[id].tsx`.
+
+### 2026-12-18 — Confirmation de suppression dans un `Modal`
+- **Décision :** un clic sur « Supprimer ce rêve » n'efface rien : il ouvre une boîte de dialogue (composant `ConfirmModal`, basé sur le `Modal` de React Native) avec « Annuler » et « Supprimer ». Le composant est générique (titre, message, libellés en props) ; l'écran possède l'état `confirmOpen`.
+- **Pourquoi :** le sujet interdit `Alert.alert` seul, car il ne fait rien sur le web. Un `Modal` marche sur Android, iOS et le web, et se superpose à l'écran en forçant à répondre : c'est ce que les utilisateurs connaissent dans une vraie application. Il suit le thème clair/sombre (`useTheme`) et le bouton retour d'Android annule (`onRequestClose`).
+- **Alternatives écartées :** confirmation en ligne dans la page (moins de code mais rendu moins « application », et le changement peut passer inaperçu) ; `Alert.alert` avec repli `window.confirm` sur le web (deux chemins de code à maintenir, et déconseillé par le sujet).
+- **Fichiers concernés :** `src/components/ConfirmModal.tsx`, `src/app/dream/[id].tsx`.
+
+### 2026-12-18 — `router.back()` après la suppression
+- **Décision :** après `deleteDream`, l'écran appelle `router.back()` pour revenir au Journal.
+- **Pourquoi :** même raison que pour la modification : la navigation reste naturelle, sans empiler un écran, et le Journal se recharge tout seul grâce à son `useFocusEffect`, donc le rêve supprimé disparaît de la liste. Rester sur l'écran du rêve n'aurait pas de sens, puisqu'il n'existe plus.
+- **Alternatives écartées :** `router.replace('/journal')` (explicite, mais modifie l'historique pour un résultat identique).
+- **Fichiers concernés :** `src/app/dream/[id].tsx`.
+
+### 2026-12-18 — Carte de la boîte de confirmation : `Pressable` avec `onPress` vide
+- **Décision :** dans `ConfirmModal`, la carte est un `Pressable` avec `onPress={() => {}}`, à l'intérieur du voile sombre qui est lui aussi un `Pressable` (clic = annuler).
+- **Pourquoi :** en React Native, un toucher sur un élément non « cliquable » remonte au parent cliquable. Sans ce `Pressable`, un clic sur la carte fermerait la boîte, car il serait compté comme un clic sur le voile (essayé : sans `onPress`, la carte ne réagit plus). Le `onPress` vide ne fait rien : il sert à ce que la carte capte le toucher.
+- **Alternatives écartées :** voile et carte frères dans une `View` (voile en `StyleSheet.absoluteFill` derrière la carte, sans `onPress` vide) : plus explicite, mais je garde la version qui fonctionne déjà et que j'ai comprise.
+- **Fichiers concernés :** `src/components/ConfirmModal.tsx`.

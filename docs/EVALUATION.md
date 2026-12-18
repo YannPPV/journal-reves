@@ -239,7 +239,7 @@ La version web n'est qu'une aide : le comportement de référence est celui obse
 - [x] « Vol » et « VOL » partagent le même tag (testé sur téléphone, 2026-12-17 : un seul tag, libellé du premier saisi)
 - [ ] Aucun SQL dans les écrans, uniquement des requêtes paramétrées dans le repository
 - [x] `src/storage/dream-storage.ts` supprimé (2026-12-17)
-- [ ] Modification (avec tags) et suppression (avec confirmation) fonctionnent
+- [x] Modification (avec tags) et suppression (avec confirmation) fonctionnent (testé sur téléphone, 2026-12-18)
 - [ ] Recherche par mots-clés (sans accents ni casse) et les trois filtres combinables, avec « Tous »
 - [ ] Le filtre par tag ne propose que des tags utilisés
 - [ ] Mode clair et mode sombre lisibles
