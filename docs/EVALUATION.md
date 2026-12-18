@@ -241,7 +241,7 @@ La version web n'est qu'une aide : le comportement de référence est celui obse
 - [x] `src/storage/dream-storage.ts` supprimé (2026-12-17)
 - [x] Modification (avec tags) et suppression (avec confirmation) fonctionnent (testé sur téléphone, 2026-12-18)
 - [x] Recherche par mots-clés (sans accents ni casse) et les trois filtres combinables, avec « Tous » (testé sur téléphone, 2026-12-18)
-- [x] Le filtre par tag ne propose que des tags utilisés (`listTags` : `JOIN` + `DISTINCT` ; tag fantôme réinitialisé)
+- [x] Le filtre par tag ne propose que des tags utilisés (`listTags` ; tag fantôme réinitialisé)
 - [ ] Mode clair et mode sombre lisibles
 - [ ] Au moins 2 bonus aboutis
 - [ ] Tout testé sur un appareil réel avec Expo Go

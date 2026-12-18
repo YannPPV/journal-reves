@@ -78,12 +78,6 @@ Ils ne viennent pas de moi, mais je dois savoir les expliquer.
 - **Alternatives écartées :** voile et carte frères dans une `View` (voile en `StyleSheet.absoluteFill` derrière la carte, sans `onPress` vide) : plus explicite, mais je garde la version qui fonctionne déjà et que j'ai comprise.
 - **Fichiers concernés :** `src/components/ConfirmModal.tsx`.
 
-### 2026-12-18 — `listTags` avec `JOIN` + `DISTINCT`
-- **Décision :** `listTags` joint `tags` et `dream_tags` (`JOIN … ON dt.tag_id = t.id`), garde les colonnes `id` et `label` avec `SELECT DISTINCT`, et trie par `label`.
-- **Pourquoi :** le `JOIN` écarte les tags orphelins (un tag dont le dernier rêve a été supprimé reste dans `tags`), donc le filtre ne propose que des tags utilisés. `DISTINCT` retire les doublons qu'un `JOIN` produit (un tag utilisé par 3 rêves donnerait 3 lignes). C'est la version la plus simple à expliquer, et le même `JOIN` que `SELECT_DREAMS`.
-- **Alternatives écartées :** `WHERE EXISTS (SELECT 1 FROM dream_tags …)` : même résultat, sans doublon à retirer, mais la sous-requête corrélée est moins intuitive à expliquer.
-- **Fichiers concernés :** `src/data/dream-repository.ts`.
-
 ### 2026-12-18 — Tags chargés dans un `useFocusEffect` séparé
 - **Décision :** dans le Journal, la liste des tags (`listTags`) est chargée dans son propre `useFocusEffect`, distinct de celui qui charge les rêves.
 - **Pourquoi :** les tags ne dépendent pas des filtres. Ils ne sont donc rechargés qu'au retour sur l'onglet (un rêve a pu créer ou libérer un tag), et non à chaque frappe dans la recherche : moins de requêtes.
