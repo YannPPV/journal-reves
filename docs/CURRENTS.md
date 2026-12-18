@@ -13,10 +13,7 @@ Dernière mise à jour : 2026-12-18 · Consignes : [EVALUATION.md](EVALUATION.md
 - `tsc` et lint sans erreur (2026-12-18). Aucun SQL dans les écrans.
 
 ## Reste à faire
-1. Commiter README, docs et captures sur `dev`.
-2. Merger `dev` dans `master` (`master` est en retard de ~20 commits : l'enseignant verrait un dépôt vide de SQLite) et pousser.
-3. Test de clone propre : `git clone` dans un dossier neuf, `npm install`, `npx expo start`.
-4. Mail à julien.couraud@reseau-cd.net, objet `[B2DEV - DevMobile] NOM Prénom`, avec le lien du dépôt, avant dimanche 23h59.
+Rien : projet rendu. Test de clone propre fait et mail envoyé à l'enseignant (confirmé par Yann). Dépendances laissées telles quelles (décision de Yann).
 
 ## Reprendre le projet
 1. `npm install` puis `npx expo start`, test avec Expo Go sur appareil réel.

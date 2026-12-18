@@ -244,9 +244,9 @@ La version web n'est qu'une aide : le comportement de référence est celui obse
 - [x] Le filtre par tag ne propose que des tags utilisés (`listTags` ; tag fantôme réinitialisé)
 - [x] Mode clair et mode sombre lisibles (captures des 6 écrans en clair et en sombre, 2026-12-18)
 - [ ] Au moins 2 bonus aboutis — **non fait, décision de Yann (2026-12-18) : un seul bonus (interface et ergonomie)**
-- [ ] Tout testé sur un appareil réel avec Expo Go
+- [x] Tout testé sur un appareil réel avec Expo Go (2026-12-18)
 - [x] Code commenté (en-tête de chaque fichier, rôle de chaque fonction du repository, 2026-12-18)
 - [x] README complet : lancement, structure et schéma de la base, choix et difficultés, captures dans `docs/captures/` (2026-12-18)
-- [ ] Historique de commits régulier et explicite, `node_modules` exclu
-- [ ] Test final : `git clone` dans un dossier neuf, `npm install`, `npx expo start`
-- [ ] Mail envoyé avant dimanche 20 décembre 23h59, objet `[B2DEV - DevMobile] NOM Prénom`, avec le lien du dépôt
+- [x] Historique de commits régulier et explicite, `node_modules` exclu
+- [x] Test final (fait par Yann) : `git clone` dans un dossier neuf, `npm install`, `npx expo start`
+- [x] Mail envoyé (par Yann) avant dimanche 20 décembre 23h59, objet `[B2DEV - DevMobile] NOM Prénom`, avec le lien du dépôt
