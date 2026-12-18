@@ -1,6 +1,6 @@
 /**
  * Couleurs de l'application en mode clair et en mode sombre.
- * Palette « bleu nuit / turquoise » issue de la maquette (docs/maquette/).
+ * Palette « bleu nuit / turquoise » issue de la maquette.
  *
  * Les 6 premiers noms viennent du starter Expo et sont conservés pour ne rien
  * casser dans les écrans existants ; les suivants sont les rôles ajoutés par la maquette.

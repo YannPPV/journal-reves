@@ -1,6 +1,6 @@
 # CURRENTS.md — État du projet et reprise
 
-Dernière mise à jour : 2026-12-18 (étapes 1, 2 et 3 terminées et testées sur téléphone ; prochaine étape : bonus, captures, rendu) · Consignes complètes : `docs/EVALUATION.md` (checklist section 10) · Choix : `docs/CHOIX_TECHNIQUES.md`
+Dernière mise à jour : 2026-12-18 (étapes 1, 2 et 3 terminées et testées ; refonte graphique entièrement écrite, test sur téléphone en cours ; puis bonus, captures, rendu) · Consignes complètes : `docs/EVALUATION.md` (checklist section 10) · Choix : `docs/CHOIX_TECHNIQUES.md`
 
 **Date limite : dimanche 20 décembre 2026, 23h59.**
 
@@ -17,6 +17,9 @@ Dernière mise à jour : 2026-12-18 (étapes 1, 2 et 3 terminées et testées su
 - **Mes choix à noter** (`CHOIX_TECHNIQUES.md`, « Mes choix ») : seulement les décisions de Yann (réutilisation de `DreamForm`). Ne pas y mettre les éléments fournis par le sujet (repository, `useSQLiteContext()`, `useFocusEffect`).
 - **Difficultés du README** : section volontairement vide, à remplir seulement avec ce que Yann a réellement rencontré.
 - Bonus mis de côté pour le moment (3 pts au barème) : à rediscuter après les trois fonctionnalités obligatoires.
+
+- **Refonte graphique (2026-12-18, branche `design`, rien de commité depuis le merge de `dev`)** : maquette (5 écrans, clair et sombre ; fichier supprimé du dépôt, brief dans `docs/MAQUETTE_CLAUDE_DESIGN.md`). Police système conservée. **Tout est écrit, `tsc` et lint OK ; testés sur téléphone : écran Modifier et barre du bas seulement.** Fait : palette (`theme.ts`, + `onError`), `ScreenTitle`, **onglet Accueil** (`(tabs)/index.tsx`, `countDreams`, `getLatestDream`), « Nouveau rêve » déplacé dans `(tabs)/new.tsx` (Expo Router ouvre toujours `index`), `DreamCard` extraite de `DreamList`, Journal (recherche en pilule, filtres en trois colonnes égales dans des `Host` séparés, marges par une `View` : le padding d'un `Host` déborde), formulaire (récit de hauteur fixe, prop `footer`), écran Modifier (`BackHeader`, en-tête natif masqué, bouton Supprimer dans le défilement du formulaire), `ConfirmModal` restylée, barre d'onglets aux couleurs du thème, thème de navigation. **Reste : test sur téléphone (clair et sombre, Accueil, Journal, filtres), tri et commits, captures.**
+- **Écartés par Yann** : filtres en puces cliquables, état « aucun résultat », mascotte, compteur de rêves, formulaire reconstruit en React Native pur (essayé puis retiré).
 
 ## Reprendre le projet
 1. `npm install` puis `npx expo start`, test avec Expo Go sur appareil réel.
@@ -47,7 +50,7 @@ Dernière mise à jour : 2026-12-18 (étapes 1, 2 et 3 terminées et testées su
 
 **1. Stockage SQLite (3 pts)** — consignes du sujet :
 - [x] Remplacer `_layout.tsx` par la version fournie.
-- [x] Brancher **Nouveau rêve** (`(tabs)/index.tsx`) sur `createDream`, à la place de `addDream` (`useSQLiteContext()`).
+- [x] Brancher **Nouveau rêve** (`(tabs)/new.tsx`) sur `createDream`, à la place de `addDream` (`useSQLiteContext()`).
 - [x] Brancher **Journal** (`(tabs)/journal.tsx`) sur `searchDreams`, à la place de `listDreams` (`[db]` dans les dépendances de `load`).
 - [x] Supprimer `src/storage/dream-storage.ts` (plus aucune référence dans `src/`).
 - [x] Test Expo Go (2026-12-17) : les rêves restent après fermeture de l'app ; « VOL » puis « Vol » = un seul tag (libellé du premier saisi).
